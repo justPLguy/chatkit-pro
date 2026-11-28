@@ -376,6 +376,31 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
     w.CK.store.data.settings.backupEvery = 7; await w.CK.store.save("settings");
   }
 
+  // prośba o ocenę (od 1.6.0)
+  {
+    const day = 86400000, rb = () => $("#rate");
+    w.CK._backup.set({ firstSeen: Date.now() - 1 * day, lastBackup: Date.now(), backupSnooze: 0 });
+    w.CK._rate.set({ opens: 9, snoozeUntil: 0, snoozed: 0, done: false });
+    const tooEarly = rb().style.display;
+    w.CK._backup.set({ firstSeen: Date.now() - 4 * day });
+    w.CK._rate.set({ opens: 2 });
+    const fewOpens = rb().style.display;
+    w.CK._rate.set({ opens: 5 });
+    const shown = rb().style.display === "flex" && rb().textContent.includes("⭐");
+    w.CK._backup.set({ firstSeen: Date.now() - 10 * day, lastBackup: Date.now() - 30 * day }); // przypomnienie o kopii widoczne
+    const withBackup = rb().style.display;
+    w.CK._backup.set({ lastBackup: Date.now() });
+    [...rb().querySelectorAll("button")].find(b => !b.classList.contains("go") && !b.classList.contains("x")).click(); await sleep(20);
+    const later = rb().style.display, st = { ...w.CK._rate.state() };
+    w.CK._rate.set({ snoozeUntil: 0 });
+    const noLaterBtn = rb().querySelectorAll("button").length === 2;
+    const opened = [], ow = w.open; w.open = u => { opened.push(u); };
+    rb().querySelector("button.go").click(); await sleep(20); w.open = ow;
+    assert(tooEarly === "none" && fewOpens === "none" && shown && withBackup === "none", "ocena: najwcześniej po 3 dniach i 5 otwarciach panelu, nie razem z przypomnieniem o kopii");
+    assert(later === "none" && st.snoozed === 1 && st.snoozeUntil > Date.now() && noLaterBtn, "ocena: „Później” tylko raz (za 14 dni)");
+    assert(opened[0] === w.CK.REVIEW_URL && /reviews/.test(opened[0]) && rb().style.display === "none" && storage.rateAsk && storage.rateAsk.done === true, "ocena: „Oceń” otwiera opinie w sklepie i więcej nie pyta (" + opened[0] + ")");
+  }
+
   // masowa zmiana nazw: logika tytułów
   {
     const r = w.CK.renameTitle;

@@ -20,10 +20,14 @@
   const nState = { view: "bookmarks", q: "" };
   function renderNotes(box, ui) {
     const { el, button, select } = ui;
-    const d = CK.store.data;
+    const d = CK.store.data, N = CK.notes;
     const q = el("input", { type: "search", placeholder: t("ui.searchName"), value: nState.q });
     const listBox = el("div");
     const match = s => !nState.q || String(s).toLowerCase().includes(nState.q.toLowerCase());
+    const fileIn = el("input", { type: "file", accept: ".json", style: "display:none", onchange: async e => {
+      try { const n = await N.importJson(e.target.files[0]); ui.setMsg(t("nb.imported", { n })); } catch (err) { ui.setMsg(t("msg.badFile", { e: err.message })); }
+      e.target.value = "";
+    } });
     const draw = () => {
       listBox.replaceChildren();
       if (nState.view === "bookmarks") {
@@ -39,15 +43,37 @@
         for (const n of arr) listBox.append(el("div", { class: "card" },
           el("div", { class: "h" }, el("b", {}, n.convTitle || t("untitled")), el("span", { class: "muted" }, CK.fmtDate(n.added, true)),
             button("↗ " + t("ui.open"), () => CK.goto(n.conv, n.msg)),
+            N ? el("span", { class: "ic", title: t("nb.edit"), onclick: () => N.editNote(n) }, "✎") : null,
             el("span", { class: "ic", title: t("ui.delete"), onclick: async () => { d.notes = d.notes.filter(x => x.id !== n.id); await CK.store.save("notes"); } }, "✕")),
           n.quote ? el("div", { class: "quote" }, "„" + n.quote + "”") : null,
           el("div", { class: "body", style: "color:var(--ck-tx, #eee)" }, n.text)));
         if (!arr.length) listBox.append(el("div", { class: "empty" }, t("nt.noNotes")));
+      } else if (nState.view === "hl" && CK.highlights) {
+        const HL = CK.highlights;
+        const arr = HL.list().filter(h => match((h.text || h.q) + " " + (h.note || "") + " " + (h.convTitle || "")));
+        for (const h of arr) listBox.append(el("div", { class: "card" },
+          el("div", { class: "h" }, el("span", { style: "display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;background:" + (HL.COLORS[h.color] || "#facc15") }),
+            el("b", {}, h.convTitle || t("untitled")), el("span", { class: "muted" }, CK.fmtDate(h.added, true)),
+            button("↗ " + t("ui.open"), () => HL.scrollTo(h)),
+            el("span", { class: "ic", title: t("hl.note"), onclick: () => HL.editNote(h) }, "✎"),
+            el("span", { class: "ic", title: t("ui.delete"), onclick: () => HL.remove(h.id) }, "✕")),
+          el("div", { class: "quote", style: "border-left-color:" + (HL.COLORS[h.color] || "#facc15") }, "„" + (h.text || h.q) + "”"),
+          h.note ? el("div", { class: "body", style: "color:var(--ck-tx, #eee)" }, h.note) : null));
+        if (!arr.length) listBox.append(el("div", { class: "empty" }, HL.supported() ? t("hl.empty") + " " + t("hl.howTo") : t("hl.unsupported")));
+      } else if (nState.view === "global" && N) {
+        // notatnik: edycja na miejscu (panel nie przerysowuje się, kiedy piszesz w polu tekstowym)
+        const st = el("span", { class: "muted" });
+        const ta = el("textarea", { rows: 16, style: "width:100%;min-height:260px", placeholder: t("nb.ph"), value: N.global() });
+        ta.addEventListener("input", () => { st.textContent = "…"; N.saveGlobalSoon(ta.value, () => { st.textContent = "✓ " + t("nb.saved"); }); });
+        listBox.append(el("p", { class: "muted", style: "margin:0 0 8px" }, t("nb.howTo")), ta,
+          el("div", { class: "rowb", style: "margin-top:6px" }, st, el("span", { style: "flex:1" }), button("📒 " + t("nb.asWindow"), () => N.toggleNotepad(true))));
       } else {
         const titles = new Map((CK.sources.chats.items || []).map(c => [c.key, c.title]));
         const arr = Object.entries(d.chatNotes).filter(([id, txt]) => match(txt + " " + (titles.get(id) || "")));
         for (const [id, txt] of arr) listBox.append(el("div", { class: "card" },
-          el("div", { class: "h" }, el("b", {}, titles.get(id) || id.slice(0, 8) + "…"), button("↗ " + t("ui.open"), () => CK.goto(id))),
+          el("div", { class: "h" }, el("b", {}, titles.get(id) || id.slice(0, 8) + "…"), button("↗ " + t("ui.open"), () => CK.goto(id)),
+            N ? el("span", { class: "ic", title: t("nb.edit"), onclick: () => N.editChatNote(id, titles.get(id)) }, "✎") : null,
+            N ? el("span", { class: "ic", title: t("ui.delete"), onclick: async () => { if (confirm(t("nb.confirmDelChat"))) await N.setChatNote(id, ""); } }, "✕") : null),
           el("div", { class: "body", style: "color:var(--ck-tx, #eee)" }, txt)));
         if (!arr.length) listBox.append(el("div", { class: "empty" }, t("nt.noChatNotes")));
       }
@@ -55,19 +81,29 @@
     q.addEventListener("input", e => { nState.q = e.target.value; draw(); });
     const exportMd = () => {
       const lines = ["# ChatKit Pro — " + t("tab.notes"), ""];
+      if ((d.globalNote || "").trim()) lines.push("## " + t("nb.title"), "", d.globalNote, "");
       lines.push("## " + t("nt.bookmarks"), "");
       for (const b of Object.values(d.bookmarks)) lines.push(`- **${b.convTitle}** — ${b.snippet}  \n  https://chatgpt.com/c/${b.conv}`);
       lines.push("", "## " + t("nt.notes"), "");
       for (const n of d.notes) lines.push(`### ${n.convTitle} (${CK.fmtDate(n.added, true)})`, n.quote ? "> " + n.quote.replace(/\n/g, "\n> ") : "", "", n.text, "", `https://chatgpt.com/c/${n.conv}`, "");
+      if ((d.highlights || []).length) {
+        lines.push("## " + t("hl.title"), "");
+        for (const h of d.highlights) lines.push(`### ${h.convTitle || h.conv} (${CK.fmtDate(h.added, true)})`, "> " + (h.text || h.q), "", h.note || "", "", `https://chatgpt.com/c/${h.conv}`, "");
+      }
       lines.push("## " + t("nt.chatNotes"), "");
       for (const [id, txt] of Object.entries(d.chatNotes)) lines.push(`### https://chatgpt.com/c/${id}`, "", txt, "");
       CK.download(`chatkit-notes-${new Date().toISOString().slice(0, 10)}.md`, lines.join("\n"), "text/markdown");
     };
+    const views = [["bookmarks", `🔖 ${t("nt.bookmarks")} (${Object.keys(d.bookmarks).length})`], ["notes", `📝 ${t("nt.notes")} (${d.notes.length})`], ["chat", `🗒 ${t("nt.chatNotes")} (${Object.keys(d.chatNotes).length})`]];
+    if (CK.highlights) views.splice(2, 0, ["hl", `🖍 ${t("hl.title")} (${(d.highlights || []).length})`]);
+    if (N) views.unshift(["global", `📒 ${t("nb.title")}`]);
     box.append(el("div", { class: "pane" },
       el("div", { class: "rowb", style: "margin:0 0 10px" },
-        select([["bookmarks", `🔖 ${t("nt.bookmarks")} (${Object.keys(d.bookmarks).length})`], ["notes", `📝 ${t("nt.notes")} (${d.notes.length})`], ["chat", `🗒 ${t("nt.chatNotes")} (${Object.keys(d.chatNotes).length})`]], nState.view, v => { nState.view = v; draw(); }),
-        q, button("⬇ Markdown", exportMd)),
-      el("p", { class: "muted", style: "margin:0 0 10px" }, t("nt.howTo")),
+        select(views, nState.view, v => { nState.view = v; ui.rerender(); }),
+        nState.view === "global" ? null : q, button("⬇ Markdown", exportMd),
+        N ? button("⬇ JSON", () => N.exportJson(), { title: t("nb.exportJson") }) : null,
+        N ? button("⬆ JSON", () => fileIn.click(), { title: t("nb.importJson") }) : null, fileIn),
+      el("p", { class: "muted", style: "margin:0 0 10px" }, t("nt.howTo") + (N ? " " + t("nb.hintShort") : "")),
       listBox));
     draw();
   }

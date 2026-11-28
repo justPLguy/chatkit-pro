@@ -341,6 +341,7 @@
   // ---------- włącznik i „strażnik” elementów wtyczki ----------
   // Oficjalny sklep tej przeglądarki (pusty = jeszcze nie ma) — w wersji z GitHuba pokazujemy link w ustawieniach.
   CK.STORE_URL = "https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh";
+  CK.REVIEW_URL = CK.STORE_URL + "/reviews"; // prośba o ocenę (od 1.6.0)
   CK.on = () => !(CK.store && CK.store.data && CK.store.data.enabled === false);
   // ChatGPT po odświeżeniu potrafi przebudować <html> (hydracja Reacta) i usunąć nasze elementy — wtedy je przywracamy.
   const kept = new Set();
@@ -455,9 +456,13 @@
     bookmarks: {},          // "convId:msgId" -> {conv, msg, convTitle, snippet, role, time, added}
     notes: [],              // [{id, conv, convTitle, msg, quote, text, added}]
     chatNotes: {},          // convId -> tekst notatki do całego czatu
+    globalNote: "",         // notatnik — jedna notatka dostępna w każdym czacie (od 1.6.0, notes.js)
+    highlights: [],         // [{id, conv, msg, q, pre, suf, text, color, note, added}] — zakreślenia (od 1.6.0, highlights.js)
     rules: [],              // [{id, name, target, olderDays, keepStarred, keepFoldered, onlyAI, action}]
+    chains: [],             // [{id, name, steps: ["…"], uses, added}] — łańcuchy promptów (od 1.6.0)
+    history: [],            // [{id, text, conv, at, n}] — historia wysłanych promptów, najnowsze pierwsze, maks. 500 (od 1.6.0)
     enabled: true,          // włącznik całej wtyczki (ikona na pasku przeglądarki)
-    settings: { timestamps: true, showFab: true, lang: "auto", classicDark: false, minimap: true, sidebarMarks: true, chatWidth: 0, fontSize: 0, codeSave: true, backupEvery: 7, composerCount: true, uiTheme: "dark", whatsNew: true, follow: true }
+    settings: { timestamps: true, showFab: true, lang: "auto", classicDark: false, minimap: true, sidebarMarks: true, chatWidth: 0, fontSize: 0, codeSave: true, backupEvery: 7, composerCount: true, uiTheme: "dark", whatsNew: true, follow: true, queue: true, promptHistory: true, highlights: true }
   });
 
   CK.store = {

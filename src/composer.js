@@ -67,7 +67,7 @@
   }
   let timer = null;
   const later = (ms = 120) => { clearTimeout(timer); timer = setTimeout(update, ms); };
-  CK.composerCount = { update, count };
+  CK.composerCount = { update, count, boxOf };
   // diagnostyka w konsoli (kontekst „ChatKit Pro”): CK.ccDebug()
   CK.ccDebug = () => {
     const c = field || CK.dom.composer();

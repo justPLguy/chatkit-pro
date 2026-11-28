@@ -251,6 +251,10 @@
     #bak { margin: 6px 10px 0; padding: 7px 10px; border-radius: 8px; background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.45); color: #fde68a; display: flex; align-items: center; gap: 8px; font-size: 12.5px; flex-wrap: wrap; }
     #bak button.go { background: #d97706; color: #fff; border-color: #d97706; font-weight: 600; }
     #bak button.go:hover { background: #b45309; }
+    #rate { margin: 6px 10px 0; padding: 7px 10px; border-radius: 8px; background: var(--ck-bg2, #242424); border: 1px solid var(--ck-line2, #444); color: var(--ck-tx2, #ddd); display: flex; align-items: center; gap: 8px; font-size: 12.5px; flex-wrap: wrap; }
+    #rate button.go { background: #ca8a04; color: #fff; border-color: #ca8a04; font-weight: 600; }
+    #rate button.go:hover { background: #a16207; }
+    #rate .x { background: none; border: none; color: var(--ck-mut3, #777); cursor: pointer; font-size: 14px; padding: 0 2px; }
     #viewctl { display: none; align-items: center; gap: 6px; color: var(--ck-mut, #aaa); font-size: 12px; }
     #panel.big.lib #viewctl { display: flex; }
     #viewctl input { width: 110px; }
@@ -382,6 +386,7 @@
     </header>
     <div id="upd" style="display:none"></div>
     <div id="bak" style="display:none"></div>
+    <div id="rate" style="display:none"></div>
     <div id="tabs"></div>
     <div class="filters" id="filters"></div>
     <div id="body"><div id="folders"></div><div id="list"></div></div>
@@ -1178,7 +1183,7 @@
       el("span", { class: "ic", title: t("upd.dismiss"), onclick: () => { ls.set("updDismissed", upd.latest); renderUpdate(); } }, "×"));
   }
   // ---------- kopia zapasowa: dane + przypomnienie ----------
-  const backupJson = () => { const d = CK.store.data; return JSON.stringify({ app: "ChatKit Pro", version: CK.VERSION, exported: new Date().toISOString(), folders: d.folders, chatFolder: d.chatFolder, chatTags: d.chatTags, stars: d.stars, prompts: d.prompts, bookmarks: d.bookmarks, notes: d.notes, chatNotes: d.chatNotes, rules: d.rules, settings: d.settings }, null, 2); };
+  const backupJson = () => { const d = CK.store.data; return JSON.stringify({ app: "ChatKit Pro", version: CK.VERSION, exported: new Date().toISOString(), folders: d.folders, chatFolder: d.chatFolder, chatTags: d.chatTags, stars: d.stars, prompts: d.prompts, bookmarks: d.bookmarks, notes: d.notes, chatNotes: d.chatNotes, globalNote: d.globalNote, highlights: d.highlights, rules: d.rules, chains: d.chains, history: d.history, settings: d.settings }, null, 2); };
   let bak = { lastBackup: 0, backupSnooze: 0, firstSeen: 0 };
   async function exportBackup() {
     CK.download(`chatkit-pro-backup-${new Date().toISOString().slice(0, 10)}.json`, backupJson(), "application/json");
@@ -1190,7 +1195,7 @@
   // Czy jest co chronić (własne foldery, gwiazdki, notatki, zakładki, reguły, używane prompty)?
   function hasUserData() {
     const d = CK.store.data, n = o => Object.keys(o || {}).length;
-    return d.folders.length + n(d.stars) + n(d.chatFolder) + n(d.chatTags) + n(d.bookmarks) + d.notes.length + n(d.chatNotes) + d.rules.length > 0 ||
+    return d.folders.length + n(d.stars) + n(d.chatFolder) + n(d.chatTags) + n(d.bookmarks) + d.notes.length + n(d.chatNotes) + d.rules.length + (d.chains || []).length + (d.history || []).length + (d.globalNote ? 1 : 0) + (d.highlights || []).length > 0 ||
       (Array.isArray(d.prompts) && d.prompts.some(x => x.uses > 0));
   }
   CK.backupDue = (now = Date.now()) => {
@@ -1207,9 +1212,34 @@
     const ago = bak.lastBackup ? t("bak.ago", { n: Math.floor((Date.now() - bak.lastBackup) / 86400000) }) : t("bak.never");
     box.append(el("span", {}, "💾 " + t("bak.remind", { ago })), el("span", { class: "sp" }),
       button("⬇ " + t("bak.now"), exportBackup, { class: "go" }),
-      button(t("bak.later"), async () => { bak.backupSnooze = Date.now(); try { await chrome.storage.local.set({ backupSnooze: bak.backupSnooze }); } catch {} renderBackup(); }));
+      button(t("bak.later"), async () => { bak.backupSnooze = Date.now(); try { await chrome.storage.local.set({ backupSnooze: bak.backupSnooze }); } catch {} renderBackup(); renderRate(); }));
   }
-  CK._backup = { state: () => bak, set: o => { Object.assign(bak, o); renderBackup(); } }; // do testów
+  CK._backup = { state: () => bak, set: o => { Object.assign(bak, o); renderBackup(); renderRate(); } }; // do testów
+
+  // ---------- prośba o ocenę (od 1.6.0) ----------
+  // Raz, dyskretnie: najwcześniej 3 dni po instalacji i po 5 otwarciach panelu; nigdy razem z przypomnieniem o kopii.
+  // „Później” = za 14 dni (tylko raz), „Oceń” albo ✕ = nigdy więcej. Link prowadzi do opinii w sklepie tej przeglądarki.
+  let rate = { opens: 0, snoozeUntil: 0, snoozed: 0, done: false };
+  const saveRate = () => chrome.storage.local.set({ rateAsk: rate }).catch(() => {});
+  CK.rateDue = () => !!CK.REVIEW_URL && !rate.done && rate.opens >= 5 && bak.firstSeen > 0 && Date.now() - bak.firstSeen >= 3 * 86400000 &&
+    Date.now() >= (rate.snoozeUntil || 0) && !CK.backupDue();
+  function renderRate() {
+    const box = $("#rate"); box.replaceChildren();
+    const show = CK.on() && CK.rateDue();
+    box.style.display = show ? "flex" : "none";
+    if (!show) return;
+    const never = () => { rate.done = true; saveRate(); renderRate(); };
+    box.append(el("span", {}, "⭐ " + t("rate.ask")), el("span", { class: "sp" }),
+      button(t("rate.go"), () => { window.open(CK.REVIEW_URL, "_blank", "noopener"); never(); }, { class: "go" }),
+      rate.snoozed ? null : button(t("rate.later"), () => { rate.snoozed = 1; rate.snoozeUntil = Date.now() + 14 * 86400000; saveRate(); renderRate(); }),
+      el("button", { class: "x", title: t("rate.never"), onclick: never }, "✕"));
+  }
+  async function loadRate() {
+    try { rate = { ...rate, ...((await chrome.storage.local.get("rateAsk")).rateAsk || {}) }; } catch {}
+    renderRate();
+  }
+  function countOpen() { if (rate.done) return; rate.opens = (rate.opens || 0) + 1; saveRate(); renderRate(); }
+  CK._rate = { state: () => rate, set: o => { Object.assign(rate, o); renderRate(); } }; // do testów
   async function loadBackup() {
     try {
       const r = await chrome.storage.local.get(["lastBackup", "backupSnooze", "firstSeen"]);
@@ -1250,7 +1280,7 @@
       try {
         const j = JSON.parse(await file.text());
         if (!confirm(t("confirm.import"))) return;
-        for (const k of ["folders", "chatFolder", "chatTags", "stars", "prompts", "bookmarks", "notes", "chatNotes", "rules", "settings"]) if (j[k] !== undefined) d[k] = j[k];
+        for (const k of ["folders", "chatFolder", "chatTags", "stars", "prompts", "bookmarks", "notes", "chatNotes", "globalNote", "highlights", "rules", "chains", "history", "settings"]) if (j[k] !== undefined) d[k] = j[k];
         await CK.store.save();
         setMsg(t("msg.imported"));
       } catch (err) { setMsg(t("msg.badFile", { e: err.message })); }
@@ -1274,6 +1304,9 @@
       el("p", { class: "muted", style: "margin:2px 0 6px" }, t("set.lookHint")),
       chk("codeSave", t("set.codeSave"), true),
       chk("composerCount", t("set.composerCount"), true),
+      chk("queue", t("set.queue"), true),
+      chk("promptHistory", t("set.promptHistory"), true),
+      chk("highlights", t("set.highlights"), true),
       chk("follow", t("set.follow"), true),
       chk("whatsNew", t("set.whatsNew"), true),
       el("h3", {}, t("set.updates")),
@@ -1304,11 +1337,12 @@
       el("h3", {}, t("set.selections")),
       el("div", { class: "rowb" }, button(t("set.clearSel"), () => { LIST_TABS.forEach(k => { sel[k].clear(); saveSel(k); }); setMsg(t("msg.cleared")); })),
       el("h3", {}, t("set.shortcuts")),
-      el("p", {}, t("set.shortcutsText")),
+      el("p", {}, t("set.shortcutsText") + " · " + t("set.shortcuts16")),
       el("h3", {}, t("set.about")),
       el("p", {}, t("set.aboutText", { v: CK.VERSION })),
       el("p", {}, "🌐 " + t("set.website") + ": ", el("a", { href: "https://chatkit.justplguy.com/?lang=" + encodeURIComponent(CK.lang || "en") + "&utm_source=extension&utm_medium=settings", target: "_blank", rel: "noopener", style: "color:#fca5a5" }, "chatkit.justplguy.com")),
-      el("p", {}, "🐞 " + t("set.bug") + " ", el("a", { href: "mailto:contact@justplguy.com?subject=" + encodeURIComponent("ChatKit Pro v" + CK.VERSION + " (" + (CK.IS_FIREFOX || /Firefox\//.test(navigator.userAgent) ? "Firefox" : "Chrome") + ")"), style: "color:#fca5a5" }, "contact@justplguy.com"))
+      el("p", {}, "🐞 " + t("set.bug") + " ", el("a", { href: "mailto:contact@justplguy.com?subject=" + encodeURIComponent("ChatKit Pro v" + CK.VERSION + " (" + (CK.IS_FIREFOX || /Firefox\//.test(navigator.userAgent) ? "Firefox" : "Chrome") + ")"), style: "color:#fca5a5" }, "contact@justplguy.com")),
+      el("p", {}, "☕ " + t("set.support") + " ", el("a", { href: "https://ko-fi.com/justplguy", target: "_blank", rel: "noopener", style: "color:#fca5a5" }, "Ko-fi"))
     );
   }
 
@@ -1350,7 +1384,7 @@
   function togglePanel(force) {
     const open = CK.on() && (force ?? !panel.classList.contains("open"));
     panel.classList.toggle("open", open);
-    if (open) { welcome(); fitTabs(); }
+    if (open) { welcome(); fitTabs(); countOpen(); }
     if (open) askUpdate(false); // raz na dobę (cache w tle)
     if (open && LIST_TABS.includes(current)) openList(current);
   }
@@ -1448,8 +1482,9 @@
   CK.ready.then(async () => {
     CK.applyTheme(host, root); CK.store.onChange(() => CK.applyTheme(host, root));
     applyFab();
-    loadUpdate(); loadBackup();
+    loadUpdate(); loadBackup().then(loadRate);
     CK.store.onChange(renderBackup);
+    CK.store.onChange(() => renderRate());
     CK.store.onChange(applyFab);
     // Przerwa po HTTP 429: komunikat w panelu z odliczaniem (operacje same ruszą po przerwie).
     let rateTimer = null;

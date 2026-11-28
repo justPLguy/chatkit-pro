@@ -55,6 +55,10 @@
     #selbtn { position: fixed; z-index: 2147483642; display: none; gap: 4px; background: var(--ck-bg, #1f1f1f); border: 1px solid var(--ck-line2, #444); border-radius: 8px; padding: 3px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
     #selbtn button { background: var(--ck-bg4, #2f2f2f); color: var(--ck-tx, #eee); border: 1px solid var(--ck-line2, #444); border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
     #selbtn button:hover { background: var(--ck-bg5, #3a3a3a); }
+    #selhl { display: flex; gap: 4px; align-items: center; padding: 0 4px 0 2px; border-right: 1px solid var(--ck-line2, #444); margin-right: 1px; }
+    #selhl:empty { display: none; }
+    #selbtn #selhl button { width: 20px; height: 20px; border-radius: 50%; padding: 0; border: 2px solid rgba(0,0,0,.25); }
+    #selbtn #selhl button:hover { border-color: var(--ck-strong, #fff); }
     #toast { position: fixed; z-index: 2147483643; display: none; background: #16a34a; color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
   </style>
   <div id="tab"></div>
@@ -65,7 +69,7 @@
     <div id="stats"></div>
     <div id="body"></div>
   </div>
-  <div id="selbtn"><button id="selnote"></button><button id="selcopy"></button></div>
+  <div id="selbtn"><span id="selhl"></span><button id="selnote"></button><button id="selcopy"></button></div>
   <div id="toast"></div>`;
 
   const $ = s => root.querySelector(s);
@@ -191,6 +195,15 @@
       const notes = CK.store.data.notes.filter(n => n.conv === convId);
       body.append(el("div", { class: "muted", style: "padding:6px 10px 0" }, notes.length ? t("mm.selNotes") : t("mm.selHint")));
       for (const n of notes) body.append(noteCard(n));
+      const HL = CK.highlights, hls = HL ? HL.forConv(convId) : [];
+      if (hls.length) {
+        body.append(el("div", { class: "muted", style: "padding:10px 10px 0" }, "🖍 " + t("hl.inChat")));
+        for (const h of hls) body.append(el("div", { class: "note" },
+          el("div", { class: "q", style: "border-left-color:" + (HL.COLORS[h.color] || "#facc15"), onclick: () => HL.scrollTo(h) }, "„" + (h.text || h.q).slice(0, 300) + "”"),
+          h.note ? el("div", { class: "tx" }, h.note) : null,
+          el("div", { class: "meta" }, el("span", {}, CK.fmtDate(h.added, true)), el("span", { title: t("hl.note"), style: "margin-left:auto;cursor:pointer", onclick: () => HL.editNote(h) }, "✎"),
+            el("span", { title: t("ui.delete"), onclick: () => HL.remove(h.id) }, "✕"))));
+      }
     }
   }
 
@@ -222,6 +235,12 @@
   function labelSel() {
     $("#selnote").textContent = "📝 " + t("mm.addNote");
     $("#selcopy").textContent = "🔖 " + t("mm.bookmarkSel");
+    // od 1.6.0: zakreślenie jednym kliknięciem w kolor (highlights.js)
+    const HL = CK.highlights, hlBox = $("#selhl");
+    hlBox.replaceChildren();
+    if (HL && HL.supported() && CK.store.data.settings.highlights !== false)
+      for (const [c, v] of Object.entries(HL.COLORS)) hlBox.append(el("button", { title: t("hl.mark"), style: "background:" + v,
+        onmousedown: e => e.preventDefault(), onclick: () => { $("#selbtn").style.display = "none"; HL.fromSelection(c); } }));
   }
   function toast(msg) {
     const el = $("#toast");

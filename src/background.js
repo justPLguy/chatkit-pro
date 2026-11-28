@@ -48,10 +48,20 @@ chrome.action.onClicked.addListener(async tab => {
 
 chrome.storage.onChanged.addListener((ch, area) => { if (area === "local" && (ch.enabled || ch.update)) refreshAction(); });
 
-chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+// Od 1.6.0: tylko wiadomości z własnych skryptów wtyczki, tylko adresy https, nazwa pliku oczyszczona
+// (bez „..”, ścieżek bezwzględnych i znaków niedozwolonych w Windows) — pliki zawsze lądują w Pobranych.
+const safeSegment = s => String(s || "").replace(/[\\:*?"<>|\u0000-\u001f\u007f]+/g, "_").replace(/^[.\s]+|[.\s]+$/g, "").slice(0, 120);
+function safeFilename(name) {
+  const parts = String(name || "").split(/[\\/]+/).map(safeSegment).filter(Boolean).slice(-2);
+  return parts.length ? parts.join("/") : "ChatKit-Pro-download";
+}
+const safeDownloadUrl = u => { try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg && msg.type === "ck-download" && typeof msg.url === "string") {
+    const url = safeDownloadUrl(msg.url);
+    if (!sender || sender.id !== chrome.runtime.id || !url) { reply({ ok: false, error: "blocked" }); return; }
     chrome.downloads.download(
-      { url: msg.url, filename: msg.filename, saveAs: false, conflictAction: "uniquify" },
+      { url, filename: safeFilename(msg.filename), saveAs: false, conflictAction: "uniquify" },
       id => reply(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : { ok: true, id })
     );
     return true; // odpowiedź asynchroniczna
@@ -105,12 +115,11 @@ async function checkUpdate(force = false) {
 }
 
 // ===================== „Co nowego” po aktualizacji (od 1.3.0) =====================
-// Po aktualizacji do nowej wersji (zmiana X.Y, nie poprawka X.Y.Z) otwieramy raz stronę „Co nowego” w języku wtyczki.
+// Po każdej aktualizacji do wyższej wersji (od 1.6.0 także poprawki X.Y.Z) otwieramy raz stronę „Co nowego” w języku wtyczki.
 // Instalacja nie otwiera niczego. Wyłączysz to w ⚙ Ustawieniach („Pokaż »Co nowego« po aktualizacji”).
 // Od 1.5.0 strona jest na własnej domenie (stary adres justplguy.github.io/chatkit-pro przekierowuje tutaj).
 const WHATS_NEW = "https://chatkit.justplguy.com/releases/";
 const SITE_LANGS = ["en", "pl", "fr", "de", "es", "pt-BR", "it", "nl", "cs", "uk", "tr", "ja", "zh-CN", "ko"];
-const minorOf = v => String(v || "").split(".").slice(0, 2).map(n => parseInt(n, 10) || 0).join(".");
 function siteLang(pref) {
   for (const l of [pref, chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()]) {
     if (!l || l === "auto") continue;
@@ -124,7 +133,7 @@ function siteLang(pref) {
 }
 async function showWhatsNew(previousVersion) {
   const current = chrome.runtime.getManifest().version;
-  if (!previousVersion || minorOf(previousVersion) === minorOf(current) || cmpVersion(current, previousVersion) <= 0) return false;
+  if (!previousVersion || cmpVersion(current, previousVersion) <= 0) return false;
   const { settings } = await chrome.storage.local.get("settings");
   if (settings && settings.whatsNew === false) return false;
   const anchor = "#v" + current.split(".").slice(0, 3).join("-");

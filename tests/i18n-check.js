@@ -6,6 +6,7 @@ ctx.window.CK = { ready: new Promise(() => {}) };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n.js"), "utf8").replace("(() => {\n  const CK = window.CK;", "(() => {\n  const CK = window.CK;"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-more.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-16.js"), "utf8"), ctx);
 const DICT = ctx.window.CK.I18N;
 const used = new Set();
 for (const f of fs.readdirSync(SRC)) {
