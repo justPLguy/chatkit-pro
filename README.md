@@ -38,8 +38,8 @@
 <a id="english"></a>
 
 > [!TIP]
-> ### ⬇ New in 1.5 — auto-scroll is back
-> ChatGPT stopped scrolling down while it writes long answers. ChatKit Pro keeps the newest line in view, right above the message box. **Scroll up to read — it pauses. Scroll back to the end — it follows again.** On by default, one switch in ⚙ Settings.
+> ### ✨ New in 1.6 — keep typing while ChatGPT answers
+> **Message queue:** press Enter while ChatGPT is still writing and your next message waits above the message box — it's sent automatically when the answer is done. Plus **prompt chains** (`Alt+Shift+Q`), **prompt history**, a **notepad** available in every chat (`Alt+Shift+N`) and **highlights with annotations** right in the answers. Still free, still no servers.
 
 <p align="center">
   <img src=".github/follow-demo.gif" width="640" alt="Animation: without ChatKit Pro the answer runs under the message box; with ChatKit Pro the newest line stays in view">
@@ -53,7 +53,9 @@ ChatGPT deletes chats one at a time, keeps every file in the Library after the c
 
 | | |
 |---|---|
-| ⬇ **Follows long answers** | The newest line stays in view while ChatGPT writes. Scroll up = pause. *New in 1.5* |
+| ⏳ **Message queue & prompt chains** | Type the next message while ChatGPT answers — it's sent when the answer is done. Chains send several prompts one after another. *New in 1.6* |
+| 🖍 **Highlights & notepad** | Highlight answers in 4 colors with annotations; one notepad in every chat; history of your prompts. *New in 1.6* |
+| ⬇ **Follows long answers** | The newest line stays in view while ChatGPT writes. Scroll up = pause |
 | 📦 **Bulk actions** | Delete, archive, restore and rename hundreds of chats at once — filters, Shift+click ranges, copy links |
 | 🖼️ **Library cleanup** | Images **and** files (PDF, docs, video, code…), files left over from deleted chats, trash preview, size sorting |
 | 🗂️ **Folders, tags, stars** | Nested colored folders with drag & drop, `#tags`, stars — shown in the ChatGPT sidebar too |
@@ -86,12 +88,12 @@ Full guide: **[How it works](https://chatkit.justplguy.com/how-it-works/)** · h
 
 **Firefox 140+** → **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/?utm_source=github&utm_medium=readme)** — one click, automatic updates.
 
-For testing you can also load `ChatKit-Pro-Firefox-v1.5.1.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
+For testing you can also load `ChatKit-Pro-Firefox-v1.6.0.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
 
 <details>
 <summary><b>Manual install in Chrome (from GitHub)</b></summary>
 
-1. Download **`ChatKit-Pro-Chrome-v1.5.1.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
+1. Download **`ChatKit-Pro-Chrome-v1.6.0.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
    Updating? Unzip into **the same folder** as before — your data is tied to that folder.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. **Load unpacked** → choose the unzipped folder.
@@ -102,17 +104,17 @@ Moving to the store version later? ⚙ Settings → **Export data (JSON)** in th
 
 ## Privacy
 
-No servers, no analytics, no account. ChatKit Pro talks only to chatgpt.com with the session you're already signed in with. Folders, tags, prompts and notes stay in your browser. The GitHub (ZIP) version checks GitHub Releases once a day for a new version — anonymously. **[Privacy policy](https://chatkit.justplguy.com/privacy/)**
+No servers, no analytics, no account. ChatKit Pro talks only to chatgpt.com with the session you're already signed in with. Folders, tags, prompts, prompt history, notes and highlights stay in your browser. The GitHub (ZIP) version checks GitHub Releases once a day for a new version — anonymously. **[Privacy policy](https://chatkit.justplguy.com/privacy/)**
 
 ## Repository
 
 | Branch | What's inside |
 |---|---|
 | **`main`** *(you are here)* | this page, license, redirects from the old `justplguy.github.io/chatkit-pro` address |
-| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.5.1** |
-| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.5.1** |
+| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.6.0** |
+| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.6.0** |
 
-Downloads live in **[Releases](../../releases)** (`chrome-v1.5.1`, `firefox-v1.5.1`).
+Downloads live in **[Releases](../../releases)** (`chrome-v1.6.0`, `firefox-v1.6.0`).
 
 ## Support & contact
 
@@ -130,10 +132,12 @@ ChatKit Pro is free. If it saves you time, you can **[buy me a coffee on Ko-fi](
 
 Hurtowe usuwanie czatów, czysta Biblioteka, foldery, eksport — i przewijanie, które znowu idzie za długą odpowiedzią. Za darmo, open source, bez konta i bez serwerów.
 
-> **⬇ Nowość w 1.5 — wraca automatyczne przewijanie.** ChatGPT przestał przewijać w dół, gdy pisze długą odpowiedź. ChatKit Pro trzyma najnowszą linijkę w widoku, tuż nad polem wiadomości. Przewiń w górę, żeby czytać — zatrzymuje się. Zjedź na koniec — znowu przewija. Domyślnie włączone, jeden przełącznik w ⚙ Ustawieniach.
+> **✨ Nowość w 1.6 — pisz dalej, kiedy ChatGPT odpowiada.** Kolejka wiadomości: Enter w trakcie odpowiedzi odkłada następną wiadomość nad polem, a po zakończeniu odpowiedzi wysyła się ona sama. Do tego łańcuchy promptów (`Alt+Shift+Q`), historia promptów, notatnik dostępny w każdym czacie (`Alt+Shift+N`) i zakreślenia z adnotacjami prosto w odpowiedziach. Dalej za darmo i bez serwerów.
 
 **Co dostajesz:**
-- ⬇ **Przewijanie za odpowiedzią** — najnowsza linijka w widoku, przewinięcie w górę = pauza *(nowość w 1.5)*
+- ⏳ **Kolejka wiadomości i łańcuchy promptów** — pisz następną wiadomość, kiedy ChatGPT odpowiada; wyśle się sama *(nowość w 1.6)*
+- 🖍 **Zakreślenia, notatnik, historia promptów** — zakreślenia w 4 kolorach z adnotacjami, jeden notatnik w każdym czacie, historia wysłanych promptów *(nowość w 1.6)*
+- ⬇ **Przewijanie za odpowiedzią** — najnowsza linijka w widoku, przewinięcie w górę = pauza
 - 📦 **Operacje hurtowe** — usuwanie, archiwizacja, przywracanie i zmiana nazw setek czatów naraz, filtry, kopiowanie linków
 - 🖼️ **Sprzątanie Biblioteki** — obrazy **i** pliki, pliki z usuniętych czatów, podgląd kosza, sortowanie po rozmiarze
 - 🗂️ **Foldery, tagi, gwiazdki** — także w pasku bocznym ChatGPT
