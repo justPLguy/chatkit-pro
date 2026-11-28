@@ -333,11 +333,18 @@
   };
 
   // ---------- zakładka w panelu ----------
-  const state = { q: "", cat: "", tag: "", sort: null };
+  const state = { q: "", cat: "", tag: "", sort: null, mode: null };
   function render(box, ui) {
     const { el, button, select } = ui;
     const all = P.list();
     if (!state.sort) { try { state.sort = localStorage.getItem("ckp.prsort") || "manual"; } catch { state.sort = "manual"; } }
+    // od 1.6.0: przełącznik Biblioteka | Historia (historia promptów — history.js)
+    if (!state.mode) { try { state.mode = localStorage.getItem("ckp.prmode") || "lib"; } catch { state.mode = "lib"; } }
+    const setMode = v => { state.mode = v; try { localStorage.setItem("ckp.prmode", v); } catch {} ui.rerender(); };
+    const modeBar = CK.history ? el("div", { class: "rowb", style: "margin:0 0 10px;gap:6px" },
+      button("📚 " + t("hi.lib"), () => setMode("lib"), { class: state.mode !== "hist" ? "primary" : "" }),
+      button("🕘 " + t("hi.tab", { n: CK.history.list().length }), () => setMode("hist"), { class: state.mode === "hist" ? "primary" : "" })) : null;
+    if (state.mode === "hist" && CK.history) { box.append(el("div", { class: "pane" }, modeBar, CK.history.view(ui))); return; }
     const cats = [...new Set(all.map(p => p.cat).filter(Boolean))].sort();
     const fileIn = el("input", { type: "file", accept: ".json", style: "display:none", onchange: async e => {
       try { const n = await P.importJson(e.target.files[0]); ui.setMsg(t("pr.imported", { n })); } catch (err) { ui.setMsg(t("msg.badFile", { e: err.message })); }
@@ -389,7 +396,7 @@
         state.tag ? el("span", { class: "ic", title: t("pr.clearTag"), onclick: () => { state.tag = ""; draw(); } }, "✕") : null);
     };
     q.addEventListener("input", e => { state.q = e.target.value; draw(); });
-    box.append(el("div", { class: "pane" },
+    box.append(el("div", { class: "pane" }, modeBar,
       el("div", { class: "rowb", style: "margin:0 0 10px" }, q,
         select([["", t("pr.allCats")], ...cats.map(c => [c, c])], state.cat, v => { state.cat = v; draw(); }),
         select([["manual", t("pr.sortManual")], ["uses", t("pr.sortUses")], ["az", t("pr.sortAz")], ["new", t("pr.sortNew")]], state.sort,
@@ -405,6 +412,7 @@
           const add = P.starter(CK.lang).filter(p => !have.has(p.title));
           CK.store.data.prompts = [...P.list(), ...add]; await CK.store.save("prompts"); ui.setMsg(t("pr.imported", { n: add.length }));
         }))));
+    if (CK.chains) box.lastElementChild.append(CK.chains.section(ui)); // łańcuchy promptów (od 1.6.0, queue.js)
     draw();
   }
 

@@ -144,6 +144,49 @@
       return true;
     },
 
+    // Przycisk w rogu pola wiadomości (od XI 2026 jeden przycisk, bez data-testid, opis w języku interfejsu):
+    // puste pole = „rozmowa głosowa”, tekst = „Wyślij” (strzałka w górę), ChatGPT pisze = „Zatrzymaj” (kwadrat).
+    // Rozpoznajemy po kolei: stary data-testid → ikona (nie zależy od języka) → opis w kilkunastu językach.
+    STOP_TESTID: '[data-testid="stop-button"], button[data-testid*="stop" i]',
+    SEND_TESTID: '[data-testid="send-button"], #composer-submit-button, button[data-testid*="send-button" i]',
+    STREAM_SEL: '.result-streaming, [data-is-streaming="true"], .streaming-animation',
+    STOP_LABEL: /^(stop|zatrzymaj|arr[eê]ter|stopper|anhalten|stoppen|detener|parar|interromp|interrompi|zastavit|зупинити|остановить|durdur|停止|中止|중지|멈추기)/i,
+    SEND_LABEL: /^(send|wyślij|envoyer|senden|absenden|enviar|invia|verzend|versturen|odeslat|надіслати|отправить|gönder|送信|发送|發送|보내기)/i,
+    iconOf(b) {
+      const u = b.querySelector("svg use"), p = b.querySelector("svg path, svg rect");
+      return { href: (u && (u.getAttribute("href") || u.getAttribute("xlink:href"))) || "", d: p ? (p.tagName.toLowerCase() === "rect" ? "rect" : (p.getAttribute("d") || "")) : "" };
+    },
+    composerButtons() {
+      const c = this.composer(); if (!c) return [];
+      const box = c.closest("form") || c.closest('[data-testid*="composer" i], [class*="composer" i]') || c.parentElement;
+      const all = box ? [...box.querySelectorAll("button")].filter(b => !b.closest("#chatkit-pro-host, #chatkit-pro-queue")) : [];
+      const prim = all.filter(b => /composer-primary|button-composer/.test(String(b.className)));
+      return prim.length ? prim : all;
+    },
+    isStopButton(b) {
+      if (!b) return false;
+      if (b.matches(this.STOP_TESTID)) return true;
+      const i = this.iconOf(b);
+      return /stop/i.test(i.href) || i.d.startsWith("M4.5 5.75") || this.STOP_LABEL.test((b.getAttribute("aria-label") || "").trim());
+    },
+    isSendButton(b) {
+      if (!b || this.isStopButton(b)) return false;
+      if (b.matches(this.SEND_TESTID)) return true;
+      const i = this.iconOf(b);
+      return /arrow-up|send/i.test(i.href) || i.d.startsWith("M9.33467 16.66") || this.SEND_LABEL.test((b.getAttribute("aria-label") || "").trim());
+    },
+    stopButton() {
+      const old = document.querySelector(this.STOP_TESTID);
+      if (old && !old.closest("#chatkit-pro-host, #chatkit-pro-queue")) return old;
+      return this.composerButtons().find(b => this.isStopButton(b)) || null;
+    },
+    sendButton() {
+      const old = [...document.querySelectorAll(this.SEND_TESTID)].find(b => !b.closest("#chatkit-pro-host, #chatkit-pro-queue"));
+      return old || this.composerButtons().find(b => this.isSendButton(b)) || null;
+    },
+    // ChatGPT właśnie pisze odpowiedź?
+    generating() { return !!(this.stopButton() || document.querySelector(this.STREAM_SEL)); },
+
     composerText() {
       const c = this.composer();
       return c ? (c.tagName === "TEXTAREA" ? c.value : c.innerText) : "";

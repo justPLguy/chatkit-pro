@@ -3,7 +3,7 @@
 <h1 align="center">ChatKit Pro by JustPLGuy — Firefox</h1>
 
 <p align="center">
-<b>v1.5.1</b> · Firefox 140+ · MIT<br>
+<b>v1.6.0</b> · Firefox 140+ · MIT<br>
 <a href="https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/"><b>🦊 Add to Firefox (Firefox Add-ons)</b></a> · <a href="https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh">🛒 Chrome version</a><br>
 Free, open-source power tools for ChatGPT.<br>
 <a href="#-english">🇬🇧 English</a> · <a href="#-polski">🇵🇱 Polski</a>
@@ -21,18 +21,18 @@ Free, open-source power tools for ChatGPT.<br>
 **Recommended:** install from **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/)** — it updates automatically.
 
 **For testing (temporary, removed when Firefox restarts):**
-1. Download **`ChatKit-Pro-Firefox-v1.5.1.zip`** from **[Releases](../../releases)** and unzip it.
+1. Download **`ChatKit-Pro-Firefox-v1.6.0.zip`** from **[Releases](../../releases)** and unzip it.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on…** and pick `manifest.json` from the unzipped folder.
 4. Open [chatgpt.com](https://chatgpt.com) and click the round **🧰** button (or press Alt+Shift+K). The **CK icon** in the toolbar is the on/off switch: red = on, grey = off.
 
 ### What's inside
-Same features as the Chrome version: bulk delete / archive / restore / rename chats, quick jump (Alt+Shift+J), tags on chats, bulk move to a ChatGPT project (and back out), copy links of selected chats, shared links manager, Library cleanup for images and other files (PDF, documents, video, audio…) with files from deleted chats and a trash preview, folders and stars, export (Markdown, HTML, PDF, ZIP with one file per chat, Markdown + YAML for Obsidian / Notion, only the messages you pick), counter above the message box, following long answers while ChatGPT writes, timestamps, minimap with chat stats, bookmarks and notes, “Save” button on code blocks, chat width and font size, backup reminder, prompt library with tags and favorites, full-text search, cleanup rules, statistics, 6 panel themes, classic dark mode, 14 languages (EN, PL, FR, DE, ES, PT-BR, IT, NL, CS, UK, TR, JA, ZH-CN, KO).
+Same features as the Chrome version: message queue (keep typing while ChatGPT answers), prompt chains (`Alt+Shift+Q`), prompt history, notepad (`Alt+Shift+N`), highlights with annotations, bulk delete / archive / restore / rename chats, quick jump (Alt+Shift+J), tags on chats, bulk move to a ChatGPT project (and back out), copy links of selected chats, shared links manager, Library cleanup for images and other files (PDF, documents, video, audio…) with files from deleted chats and a trash preview, folders and stars, export (Markdown, HTML, PDF, ZIP with one file per chat, Markdown + YAML for Obsidian / Notion, only the messages you pick), counter above the message box, following long answers while ChatGPT writes, timestamps, minimap with chat stats, bookmarks and notes, “Save” button on code blocks, chat width and font size, backup reminder, prompt library with tags and favorites, full-text search, cleanup rules, statistics, 6 panel themes, classic dark mode, 14 languages (EN, PL, FR, DE, ES, PT-BR, IT, NL, CS, UK, TR, JA, ZH-CN, KO).
 
 ### Permissions
 | Permission | Why |
 |---|---|
-| `storage` | folders, stars, prompts, notes and settings — stored locally |
+| `storage` | folders, stars, prompts, prompt history, notes, highlights and settings — stored locally |
 | `downloads` | saving Library files you choose |
 | `chatgpt.com`, `chat.openai.com` | the panel works only on ChatGPT |
 
@@ -49,18 +49,18 @@ Bug reports, ideas, questions: **[GitHub Issues](../../issues)** or **[contact@j
 **Polecane:** zainstaluj z **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/)** — aktualizuje się sama.
 
 **Do testów (tymczasowo, znika po restarcie Firefoksa):**
-1. Pobierz **`ChatKit-Pro-Firefox-v1.5.1.zip`** z **[Releases](../../releases)** i rozpakuj.
+1. Pobierz **`ChatKit-Pro-Firefox-v1.6.0.zip`** z **[Releases](../../releases)** i rozpakuj.
 2. Otwórz `about:debugging#/runtime/this-firefox`.
 3. Kliknij **Załaduj tymczasowy dodatek…** i wskaż `manifest.json` z rozpakowanego folderu.
 4. Otwórz [chatgpt.com](https://chatgpt.com) i kliknij okrągły przycisk **🧰** (albo Alt+Shift+K). **Ikona CK** na pasku to włącznik: czerwona = włączona, szara = wyłączona.
 
 ### Co jest w środku
-To samo co w wersji na Chrome: masowe usuwanie, archiwizacja, przywracanie i zmiana nazw czatów, szybki skok (Alt+Shift+J), tagi na czatach, masowe przenoszenie do projektu ChatGPT (i z powrotem), kopiowanie linków zaznaczonych czatów, menedżer udostępnionych linków, czyszczenie Biblioteki z obrazów i innych plików (PDF, dokumenty, wideo, audio…) z plikami z usuniętych czatów i podglądem kosza, foldery i gwiazdki, eksport (Markdown, HTML, PDF, ZIP z plikiem na czat, Markdown + YAML dla Obsidiana / Notion, tylko wybrane wiadomości), licznik nad polem wiadomości, przewijanie za długą odpowiedzią, znaczniki czasu, minimapa z licznikami czatu, zakładki i notatki, przycisk „Zapisz” przy blokach kodu, szerokość czatu i rozmiar czcionki, przypomnienie o kopii zapasowej, biblioteka promptów z tagami i ulubionymi, wyszukiwanie pełnotekstowe, reguły porządków, statystyki, 6 motywów panelu, klasyczny ciemny motyw, 14 języków (PL, EN, FR, DE, ES, PT-BR, IT, NL, CS, UK, TR, JA, ZH-CN, KO).
+To samo co w wersji na Chrome: kolejka wiadomości (pisz dalej, kiedy ChatGPT odpowiada), łańcuchy promptów (`Alt+Shift+Q`), historia promptów, notatnik (`Alt+Shift+N`), zakreślenia z adnotacjami, masowe usuwanie, archiwizacja, przywracanie i zmiana nazw czatów, szybki skok (Alt+Shift+J), tagi na czatach, masowe przenoszenie do projektu ChatGPT (i z powrotem), kopiowanie linków zaznaczonych czatów, menedżer udostępnionych linków, czyszczenie Biblioteki z obrazów i innych plików (PDF, dokumenty, wideo, audio…) z plikami z usuniętych czatów i podglądem kosza, foldery i gwiazdki, eksport (Markdown, HTML, PDF, ZIP z plikiem na czat, Markdown + YAML dla Obsidiana / Notion, tylko wybrane wiadomości), licznik nad polem wiadomości, przewijanie za długą odpowiedzią, znaczniki czasu, minimapa z licznikami czatu, zakładki i notatki, przycisk „Zapisz” przy blokach kodu, szerokość czatu i rozmiar czcionki, przypomnienie o kopii zapasowej, biblioteka promptów z tagami i ulubionymi, wyszukiwanie pełnotekstowe, reguły porządków, statystyki, 6 motywów panelu, klasyczny ciemny motyw, 14 języków (PL, EN, FR, DE, ES, PT-BR, IT, NL, CS, UK, TR, JA, ZH-CN, KO).
 
 ### Uprawnienia
 | Uprawnienie | Po co |
 |---|---|
-| `storage` | foldery, gwiazdki, prompty, notatki i ustawienia — zapisane lokalnie |
+| `storage` | foldery, gwiazdki, prompty, historia promptów, notatki, zakreślenia i ustawienia — zapisane lokalnie |
 | `downloads` | zapisywanie wybranych plików z Biblioteki |
 | `chatgpt.com`, `chat.openai.com` | panel działa tylko na ChatGPT |
 

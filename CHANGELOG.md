@@ -1,5 +1,29 @@
 # Changelog
 
+## Firefox v1.6.0 — 2026-11-27
+### English
+- ⏳ **Message queue** — keep typing while ChatGPT answers: press Enter and your message waits in a queue above the message box (Ctrl+Shift+Enter = always queue). When the answer is finished, ChatKit Pro sends the next one by itself. Edit, reorder, pause or clear the queue; it stays in its own chat and its own tab
+- ⛓ **Prompt chains** — save a few prompts as a chain and run them one after another, each one when the previous answer is done. Variables are filled in once for the whole chain. Prompts tab → “Prompt chains”, or `Alt+Shift+Q`
+- 🕘 **Prompt history** — every message you send is kept locally (the last 500, a repeated text jumps to the top with ×N). Prompts tab → “History”: search, insert again, add to the queue, save as a prompt. Can be turned off in ⚙ Settings
+- 📒 **Notepad** — one note available in every chat, in a floating window you can move and resize (`Alt+Shift+N`); it saves itself. Bookmarks & notes tab: edit notes on excerpts and chat notes, export / import notes as JSON
+- 🖍 **Highlights with annotations** — select text in a message and pick one of 4 colors. Click a highlight to add an annotation, change the color or remove it. Highlights come back after reloading and scrolling; they are listed in the minimap and in the notes manager
+- 🆕 **“What's new” after every update** — also after small fixes (can still be turned off in ⚙ Settings)
+- ⭐ **A one-time, quiet request for a rating** in the panel (at the earliest after 3 days; “Later” once, ✕ = never again)
+- ☕ **Support (optional)** — ⚙ Settings → About now has a link to Ko-fi for anyone who'd like to support development; ChatKit Pro stays free. The Shortcuts list there now includes all shortcuts (quick jump, queue, chains, notepad)
+- 🔧 **Fixes** — works with ChatGPT's new send / stop button (also for following long answers); safer file downloads from the Library
+- 🖥 **Desktop only** — the add-on is now listed for Firefox on computers only (it was never meant for Firefox for Android)
+### Polski
+- ⏳ **Kolejka wiadomości** — pisz dalej, kiedy ChatGPT odpowiada: Enter odkłada wiadomość do kolejki nad polem wiadomości (Ctrl+Shift+Enter = zawsze do kolejki). Gdy odpowiedź się skończy, ChatKit Pro sam wyśle następną. Kolejkę można edytować, układać, wstrzymać i wyczyścić; trzyma się swojego czatu i swojej karty
+- ⛓ **Łańcuchy promptów** — kilka promptów zapisanych jako łańcuch i wysyłanych po kolei, każdy po zakończeniu poprzedniej odpowiedzi. Zmienne uzupełniasz raz dla całego łańcucha. Zakładka Prompty → „Łańcuchy promptów” albo `Alt+Shift+Q`
+- 🕘 **Historia promptów** — każda wysłana wiadomość zapisuje się lokalnie (ostatnie 500, powtórzony tekst wskakuje na górę z ×N). Zakładka Prompty → „Historia”: szukaj, wstaw ponownie, dodaj do kolejki, zapisz jako prompt. Do wyłączenia w ⚙ Ustawieniach
+- 📒 **Notatnik** — jedna notatka dostępna w każdym czacie, w pływającym oknie do przesuwania i zmiany rozmiaru (`Alt+Shift+N`); zapisuje się sam. Zakładka Zakładki i notatki: edycja notatek do fragmentów i notatek do czatów, eksport / import notatek do JSON
+- 🖍 **Zakreślenia z adnotacjami** — zaznacz tekst w wiadomości i wybierz jeden z 4 kolorów. Kliknij zakreślenie, żeby dodać adnotację, zmienić kolor albo je usunąć. Zakreślenia wracają po przeładowaniu i przewinięciu; ich lista jest w minimapie i w menedżerze notatek
+- 🆕 **„Co nowego” po każdej aktualizacji** — także po drobnych poprawkach (nadal do wyłączenia w ⚙ Ustawieniach)
+- ⭐ **Jednorazowa, dyskretna prośba o ocenę** w panelu (najwcześniej po 3 dniach; „Później” raz, ✕ = nigdy więcej)
+- ☕ **Wsparcie (dobrowolne)** — w ⚙ Ustawienia → O wtyczce jest link do Ko-fi dla chętnych do wsparcia rozwoju; ChatKit Pro zostaje darmowy. Lista Skrótów obejmuje teraz wszystkie skróty (szybki skok, kolejka, łańcuchy, notatnik)
+- 🔧 **Poprawki** — działa z nowym przyciskiem wysyłania / zatrzymania w ChatGPT (także przewijanie za odpowiedzią); bezpieczniejsze pobieranie plików z Biblioteki
+- 🖥 **Tylko na komputer** — dodatek jest teraz oferowany tylko w Firefoksie na komputerze (nie był przeznaczony na Firefoksa na Androida)
+
 ## Firefox v1.5.1 — 2026-11-23
 ### English
 - 📋 **Your chat list opens instantly** — ChatKit Pro now remembers the list of your chats (titles and dates, stored locally per ChatGPT account). The panel shows all of them right away, and in the background it quietly fetches the full list from ChatGPT and updates it — no more clicking “Load all” after every browser start. Chats deleted elsewhere (e.g. on your phone) disappear from the list after this check

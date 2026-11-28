@@ -5,6 +5,8 @@ const fs = require("fs"), path = require("path");
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8"));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
+// jsdom: po w.close() jego własna pętla requestAnimationFrame (pretendToBeVisual) potrafi jeszcze sięgnąć do location zamkniętego okna — to błąd jsdom, nie wtyczki
+process.on("uncaughtException", e => { if (String(e && e.stack).includes("runAnimationFrameCallbacks")) return; throw e; });
 const assert = (c, m) => { if (!c) { console.error("FAIL:", m); fails++; process.exitCode = 1; } else console.log("ok  -", m); };
 const now = Date.now() / 1000;
 let CHATS = Array.from({ length: 250 }, (_, i) => ({ id: "c" + i, title: "Czat " + i, update_time: now - i * 60, create_time: now - i * 60 - 30 }));

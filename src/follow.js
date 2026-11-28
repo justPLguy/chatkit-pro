@@ -7,8 +7,7 @@
   const CK = window.CK;
   const enabled = () => CK.on() && CK.store.data.settings.follow !== false;
 
-  const STOP_SEL = '[data-testid="stop-button"], button[data-testid*="stop" i]';
-  const STREAM_SEL = '.result-streaming, [data-is-streaming="true"], .streaming-animation';
+  // Przycisk „Zatrzymaj” i znaczniki pisania rozpoznaje CK.dom.generating() (od 1.6.0 — ChatGPT usunął data-testid).
   const GAP = 16;          // odstęp końca tekstu od pola wiadomości (px)
   const RESUME_PX = 90;    // tak blisko końca odpowiedzi = „jesteś na dole”, śledzimy dalej
 
@@ -45,7 +44,7 @@
   function behind(sc, el) { return el.getBoundingClientRect().bottom - visibleBottom(sc); }
 
   function streaming(el) {
-    if (document.querySelector(STOP_SEL) || document.querySelector(STREAM_SEL)) return true;
+    if (CK.dom.generating()) return true;
     // zapas na zmianę układu: tekst ostatniej odpowiedzi rośnie kilka razy z rzędu
     return growth >= 2 && Date.now() - grewAt < 1500 && !!el;
   }
@@ -93,7 +92,7 @@
   // diagnostyka w konsoli (kontekst „ChatKit Pro”): CK.followDebug()
   CK.followDebug = () => {
     const el = lastAnswer(), sc = CK.dom.scroller();
-    return { wlaczone: enabled(), pisze: active, pauza: paused, przycisk_stop: !!document.querySelector(STOP_SEL),
+    return { wlaczone: enabled(), pisze: active, pauza: paused, przycisk_stop: !!CK.dom.stopButton(),
       odpowiedz: el ? el.tagName + " " + (el.getAttribute("data-chatgpt-search-message-ids") || el.getAttribute("data-message-id") || el.className).slice(0, 60) : null,
       przewijacz: sc ? sc.tagName + "." + String(sc.className).slice(0, 60) : null, pod_spodem_px: el && sc ? Math.round(behind(sc, el)) : null };
   };
