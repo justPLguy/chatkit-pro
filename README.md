@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Your ChatGPT, finally organized.</b><br>
-  Bulk delete, a clean Library, folders, export — and auto-scroll that follows long answers again.<br>
+  Bulk delete, a clean Library, folders that fill themselves, export — and any earlier chat as context in one click.<br>
   Free. Open source. No account. No servers.
 </p>
 
@@ -15,7 +15,7 @@
   <a href="https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh?utm_source=github&utm_medium=readme"><img alt="Users" src="https://img.shields.io/chrome-web-store/users/pehdgnogfmaeeldpjdmadfpankacofhh?color=ef4444&style=flat-square"></a>
   <a href="https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh/reviews"><img alt="Rating" src="https://img.shields.io/chrome-web-store/rating/pehdgnogfmaeeldpjdmadfpankacofhh?color=ef4444&style=flat-square"></a>
   <a href="https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/?utm_source=github&utm_medium=readme"><img alt="Firefox Add-ons version" src="https://img.shields.io/amo/v/chatkit-pro-by-justplguy?label=Firefox%20Add-ons&color=ff7139&style=flat-square"></a>
-  <img alt="14 languages" src="https://img.shields.io/badge/languages-14-3a363e?style=flat-square">
+  <img alt="20 languages" src="https://img.shields.io/badge/languages-20-3a363e?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3a363e?style=flat-square"></a>
 </p>
 
@@ -38,8 +38,8 @@
 <a id="english"></a>
 
 > [!TIP]
-> ### ✨ New in 1.6 — keep typing while ChatGPT answers
-> **Message queue:** press Enter while ChatGPT is still writing and your next message waits above the message box — it's sent automatically when the answer is done. Plus **prompt chains** (`Alt+Shift+Q`), **prompt history**, a **notepad** available in every chat (`Alt+Shift+N`) and **highlights with annotations** right in the answers. Still free, still no servers.
+> ### ✨ New in 1.7 — folders that fill themselves, and chats that remember
+> **Auto-folders:** add a rule in the Cleanup tab — words in the title or the custom GPT a chat comes from — and matching chats go to your folder, new ones automatically. **Chat as context:** click ⤵ next to any chat (or `Shift+Enter` in quick jump) and the whole conversation, or only your messages, lands in the message box, ready to continue. Plus **6 new languages** — Indonesian, Vietnamese, Russian, Hindi, Thai and Chinese (Traditional): **20 in total**. Still free, still no servers.
 
 <p align="center">
   <img src=".github/follow-demo.gif" width="640" alt="Animation: without ChatKit Pro the answer runs under the message box; with ChatKit Pro the newest line stays in view">
@@ -53,8 +53,10 @@ ChatGPT deletes chats one at a time, keeps every file in the Library after the c
 
 | | |
 |---|---|
-| ⏳ **Message queue & prompt chains** | Type the next message while ChatGPT answers — it's sent when the answer is done. Chains send several prompts one after another. *New in 1.6* |
-| 🖍 **Highlights & notepad** | Highlight answers in 4 colors with annotations; one notepad in every chat; history of your prompts. *New in 1.6* |
+| 📁 **Auto-folders** | Rules sort chats into folders by words in the title or by the custom GPT they come from — new chats land there on their own. Preview first, take a chat out and the rule leaves it alone. *New in 1.7* |
+| ⤵ **Earlier chat as context** | Continue where you left off: insert a whole chat — or only your messages — into the message box with one click or `Shift+Enter` in quick jump. Edit it before sending. *New in 1.7* |
+| ⏳ **Message queue & prompt chains** | Type the next message while ChatGPT answers — it's sent when the answer is done. Chains send several prompts one after another. *Since 1.6* |
+| 🖍 **Highlights & notepad** | Highlight answers in 4 colors with annotations; one notepad in every chat; history of your prompts. *Since 1.6* |
 | ⬇ **Follows long answers** | The newest line stays in view while ChatGPT writes. Scroll up = pause |
 | 📦 **Bulk actions** | Delete, archive, restore and rename hundreds of chats at once — filters, Shift+click ranges, copy links |
 | 🖼️ **Library cleanup** | Images **and** files (PDF, docs, video, code…), files left over from deleted chats, trash preview, size sorting |
@@ -65,20 +67,20 @@ ChatGPT deletes chats one at a time, keeps every file in the Library after the c
 | 📚 **Prompt library** | `{{variables}}`, `#tags`, favorites — insert with `Alt+Shift+P` or by typing `//` |
 | 🗺️ **Inside every chat** | Timestamps, minimap with search, bookmarks & notes, “Save” on code blocks, message counter |
 | 🔍 **Full-text search** | Find a chat by a sentence from the middle of it — local index |
-| 🎨 **Make it yours** | 6 panel themes, chat width & font size, classic dark mode, 14 languages |
+| 🎨 **Make it yours** | 6 panel themes, chat width & font size, classic dark mode, 20 languages |
 
 Full guide: **[How it works](https://chatkit.justplguy.com/how-it-works/)** · history: **[What's new](https://chatkit.justplguy.com/releases/)**
 
 <table>
   <tr>
-    <td><img src="https://chatkit.justplguy.com/assets/shots/en/2-720.webp" alt="Library: images and files"></td>
-    <td><img src="https://chatkit.justplguy.com/assets/shots/en/4-720.webp" alt="Quick jump"></td>
-    <td><img src="https://chatkit.justplguy.com/assets/shots/en/6-720.webp" alt="Prompt library"></td>
+    <td><a href="https://chatkit.justplguy.com/how-it-works/"><img src="https://chatkit.justplguy.com/assets/shots/en/g17-19-720.webp" alt="Cleanup rules with two auto-folder rules"></a></td>
+    <td><a href="https://chatkit.justplguy.com/how-it-works/"><img src="https://chatkit.justplguy.com/assets/shots/en/g17-28-720.webp" alt="Insert an earlier chat as context: whole chat or only my messages"></a></td>
+    <td><a href="https://chatkit.justplguy.com/how-it-works/"><img src="https://chatkit.justplguy.com/assets/shots/en/2-720.webp" alt="Library: images and files"></a></td>
   </tr>
   <tr>
+    <td align="center"><sub>Auto-folders <b>· new</b></sub></td>
+    <td align="center"><sub>Chat as context <b>· new</b></sub></td>
     <td align="center"><sub>Library: images & files</sub></td>
-    <td align="center"><sub>Quick jump</sub></td>
-    <td align="center"><sub>Prompt library</sub></td>
   </tr>
 </table>
 
@@ -88,12 +90,12 @@ Full guide: **[How it works](https://chatkit.justplguy.com/how-it-works/)** · h
 
 **Firefox 140+** → **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/?utm_source=github&utm_medium=readme)** — one click, automatic updates.
 
-For testing you can also load `ChatKit-Pro-Firefox-v1.6.0.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
+For testing you can also load `ChatKit-Pro-Firefox-v1.7.0.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
 
 <details>
 <summary><b>Manual install in Chrome (from GitHub)</b></summary>
 
-1. Download **`ChatKit-Pro-Chrome-v1.6.0.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
+1. Download **`ChatKit-Pro-Chrome-v1.7.0.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
    Updating? Unzip into **the same folder** as before — your data is tied to that folder.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. **Load unpacked** → choose the unzipped folder.
@@ -104,17 +106,17 @@ Moving to the store version later? ⚙ Settings → **Export data (JSON)** in th
 
 ## Privacy
 
-No servers, no analytics, no account. ChatKit Pro talks only to chatgpt.com with the session you're already signed in with. Folders, tags, prompts, prompt history, notes and highlights stay in your browser. The GitHub (ZIP) version checks GitHub Releases once a day for a new version — anonymously. **[Privacy policy](https://chatkit.justplguy.com/privacy/)**
+No servers, no analytics, no account. ChatKit Pro talks only to chatgpt.com with the session you're already signed in with. Folders, tags, prompts, prompt history, notes, highlights and auto-folder rules stay in your browser; a chat inserted as context is never sent until you click “Send”. The GitHub (ZIP) version checks GitHub Releases once a day for a new version — anonymously. **[Privacy policy](https://chatkit.justplguy.com/privacy/)**
 
 ## Repository
 
 | Branch | What's inside |
 |---|---|
 | **`main`** *(you are here)* | this page, license, redirects from the old `justplguy.github.io/chatkit-pro` address |
-| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.6.0** |
-| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.6.0** |
+| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.7.0** |
+| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.7.0** |
 
-Downloads live in **[Releases](../../releases)** (`chrome-v1.6.0`, `firefox-v1.6.0`).
+Downloads live in **[Releases](../../releases)** (`chrome-v1.7.0`, `firefox-v1.7.0`).
 
 ## Support & contact
 
@@ -130,20 +132,22 @@ ChatKit Pro is free. If it saves you time, you can **[buy me a coffee on Ko-fi](
 
 ### ChatKit Pro — Twój ChatGPT wreszcie uporządkowany
 
-Hurtowe usuwanie czatów, czysta Biblioteka, foldery, eksport — i przewijanie, które znowu idzie za długą odpowiedzią. Za darmo, open source, bez konta i bez serwerów.
+Hurtowe usuwanie czatów, czysta Biblioteka, foldery, które same się zapełniają, eksport — i każdy wcześniejszy czat jako kontekst jednym kliknięciem. Za darmo, open source, bez konta i bez serwerów.
 
-> **✨ Nowość w 1.6 — pisz dalej, kiedy ChatGPT odpowiada.** Kolejka wiadomości: Enter w trakcie odpowiedzi odkłada następną wiadomość nad polem, a po zakończeniu odpowiedzi wysyła się ona sama. Do tego łańcuchy promptów (`Alt+Shift+Q`), historia promptów, notatnik dostępny w każdym czacie (`Alt+Shift+N`) i zakreślenia z adnotacjami prosto w odpowiedziach. Dalej za darmo i bez serwerów.
+> **✨ Nowość w 1.7 — foldery, które same się zapełniają, i czaty z pamięcią.** Auto-foldery: dodaj regułę w zakładce Sprzątanie (słowa w tytule albo własny GPT, z którego pochodzi czat), a pasujące czaty trafią do folderu — nowe automatycznie. Czat jako kontekst: kliknij ⤵ przy dowolnym czacie (albo `Shift+Enter` w szybkim skoku), a cała rozmowa albo tylko Twoje wiadomości trafią do pola wiadomości. Do tego 6 nowych języków — indonezyjski, wietnamski, rosyjski, hindi, tajski i chiński tradycyjny: razem 20. Dalej za darmo i bez serwerów.
 
 **Co dostajesz:**
-- ⏳ **Kolejka wiadomości i łańcuchy promptów** — pisz następną wiadomość, kiedy ChatGPT odpowiada; wyśle się sama *(nowość w 1.6)*
-- 🖍 **Zakreślenia, notatnik, historia promptów** — zakreślenia w 4 kolorach z adnotacjami, jeden notatnik w każdym czacie, historia wysłanych promptów *(nowość w 1.6)*
+- 📁 **Auto-foldery** — reguły przenoszą czaty do folderów według słów w tytule albo własnego GPT; nowe czaty trafiają tam same *(nowość w 1.7)*
+- ⤵ **Wcześniejszy czat jako kontekst** — cały czat albo tylko Twoje wiadomości w polu wiadomości, jednym kliknięciem *(nowość w 1.7)*
+- ⏳ **Kolejka wiadomości i łańcuchy promptów** — pisz następną wiadomość, kiedy ChatGPT odpowiada; wyśle się sama *(od 1.6)*
+- 🖍 **Zakreślenia, notatnik, historia promptów** — zakreślenia w 4 kolorach z adnotacjami, jeden notatnik w każdym czacie, historia wysłanych promptów *(od 1.6)*
 - ⬇ **Przewijanie za odpowiedzią** — najnowsza linijka w widoku, przewinięcie w górę = pauza
 - 📦 **Operacje hurtowe** — usuwanie, archiwizacja, przywracanie i zmiana nazw setek czatów naraz, filtry, kopiowanie linków
 - 🖼️ **Sprzątanie Biblioteki** — obrazy **i** pliki, pliki z usuniętych czatów, podgląd kosza, sortowanie po rozmiarze
 - 🗂️ **Foldery, tagi, gwiazdki** — także w pasku bocznym ChatGPT
 - ⚡ **Szybki skok** (`Alt+Shift+J`) · 📂 **Projekty i udostępnione linki** · 📤 **Eksport** (Markdown, HTML, PDF, ZIP, Obsidian / Notion)
 - 📚 **Biblioteka promptów** (`Alt+Shift+P` albo `//`) · 🗺️ **minimapa, znaczniki czasu, zakładki, notatki, „Zapisz” przy kodzie**
-- 🔍 **Wyszukiwanie w treści** wszystkich czatów · 🎨 6 motywów, szerokość czatu, 14 języków
+- 🔍 **Wyszukiwanie w treści** wszystkich czatów · 🎨 6 motywów, szerokość czatu, 20 języków
 
 **Instalacja:** [Chrome Web Store](https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh?utm_source=github&utm_medium=readme) (Chrome, Edge, Brave, Opera). Firefox 140+: [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/?utm_source=github&utm_medium=readme) — jedno kliknięcie, automatyczne aktualizacje.
 
