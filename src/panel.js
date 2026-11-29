@@ -26,7 +26,7 @@
           const k = await this.cacheKey();
           const r = (await chrome.storage.local.get(k))[k];
           if (this.noCache || !r || !Array.isArray(r.i) || !r.i.length || this.items.length) return false;
-          this.items = r.i.filter(a => !this.gone.has(a[0])).map(a => ({ key: a[0], title: a[1] || t("untitled"), date: a[2], created: a[3] }));
+          this.items = r.i.filter(a => !this.gone.has(a[0])).map(a => ({ key: a[0], title: a[1] || t("untitled"), date: a[2], created: a[3], gizmo: a[4] || null }));
           this.offset = this.items.length; this.total = typeof r.t === "number" ? r.t : null; this.done = !!r.c; this.syncedAt = r.s || 0;
           return true;
         } catch (e) { return false; }
@@ -37,7 +37,7 @@
           try {
             if (!this.items.length) return;
             const k = await this.cacheKey();
-            await chrome.storage.local.set({ [k]: { i: this.items.map(c => [c.key, c.title, c.date, c.created]), t: this.total, c: this.done, s: this.syncedAt } });
+            await chrome.storage.local.set({ [k]: { i: this.items.map(c => [c.key, c.title, c.date, c.created, c.gizmo || null]), t: this.total, c: this.done, s: this.syncedAt } });
           } catch (e) { /* pamięć listy jest tylko udogodnieniem */ }
         }, 800);
       },
@@ -60,6 +60,8 @@
           const fresh = all.filter(c => !this.gone.has(c.key) && !seen.has(c.key) && seen.add(c.key));
           this.items = fresh; this.offset = fresh.length; this.total = fresh.length; this.done = true; this.syncedAt = Date.now(); this.noCache = false; this.syncedOnce = true;
           this.persist();
+          // od 1.7.0: auto-foldery (reguły „Do folderu” z opcją „automatycznie”)
+          if (!archived && CK.autoFolders) { try { const n = await CK.autoFolders.apply(this.items); if (n) setMsg(t("af.autoDone", { n })); } catch (e) { /* tylko udogodnienie */ } }
           onDone && onDone();
         } catch (e) { /* przerwa po 429 albo brak sieci — zostaje to, co było; spróbujemy przy następnym otwarciu */ }
         finally { this.syncing = false; }
@@ -68,13 +70,14 @@
         const r = await CK.withRetry(() => CK.api(`/conversations?offset=${offset}&limit=100&order=updated${archived ? "&is_archived=true" : ""}`, { bg }), { bg });
         if (!r.ok) throw new Error(t("err.chatList", { s: r.status }));
         const j = await r.json();
-        const list = (j.items || []).map(c => ({ key: c.id, title: c.title || t("untitled"), date: c.update_time, created: c.create_time }));
+        const list = (j.items || []).map(c => ({ key: c.id, title: c.title || t("untitled"), date: c.update_time, created: c.create_time, gizmo: c.gizmo_id || null }));
         return { list, total: typeof j.total === "number" ? j.total : null };
       },
       async loadPage() {
         const { list, total } = await this.fetchPage(this.offset);
         const known = new Set(this.items.map(i => i.key));
         list.forEach(c => { if (!known.has(c.key)) this.items.push(c); });
+        if (!archived && CK.autoFolders && list.length) CK.autoFolders.apply(list).catch(() => {});
         this.offset += list.length;
         if (total !== null) this.total = total;
         if (!list.length || (this.total !== null && this.offset >= this.total)) this.done = true;
@@ -89,6 +92,7 @@
         this.offset += added;
         if (total !== null) { this.total = total; this.done = this.offset >= total; }
         this.persist();
+        if (!archived && CK.autoFolders && list.length) { try { const n = await CK.autoFolders.apply(list); if (n) setMsg(t("af.autoDone", { n })); } catch (e) { /* tylko udogodnienie */ } }
         return added;
       },
       async loadEverything(onProgress) {
@@ -369,6 +373,7 @@
     .kpi span { color: var(--ck-mut2, #999); font-size: 11px; }
     .form { display: grid; gap: 8px; }
     .form label { font-size: 12px; color: var(--ck-mut, #bbb); display: grid; gap: 3px; }
+    .form label.chk { display: flex; align-items: center; gap: 6px; }  /* od 1.7.0: pole wyboru obok opisu, nie nad nim */
     .modal { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
     .modal .box { background: var(--ck-bg, #1f1f1f); border: 1px solid var(--ck-bg5, #3a3a3a); border-radius: 12px; padding: 16px; width: min(520px, 92vw); max-height: 86vh; overflow: auto; color: var(--ck-tx, #eee); font-size: 13px; }
     .modal h4 { margin: 0 0 10px; font-size: 14px; }
@@ -637,6 +642,7 @@
       el("span", { class: "t" }, it.title, fo ? el("span", { class: "tag", style: `--c:${fo.color}` }, fo.name) : null,
         ...(current === "chats" ? CK.tags.of(it.key).map(g => el("span", { class: "htag", title: t("tg.filterTip"), onclick: e => { e.stopPropagation(); filters.chats.tag = filters.chats.tag === g ? "" : g; renderFolders(); renderList(); } }, "#" + g)) : [])),
       el("span", { class: "d", title: t("ui.created") + ": " + CK.fmtDate(it.created, true) }, CK.fmtDate(it.date, true)),
+      el("span", { class: "ic", title: t("ctx.btn"), onclick: e => { e.stopPropagation(); CK.context && CK.context.insert(it.key, it.title); } }, "⤵"),
       el("span", { class: "ic", title: t("ui.copyLink"), onclick: e => { e.stopPropagation(); copy("https://chatgpt.com/c/" + it.key, t("msg.linkCopied")); } }, "🔗"),
       el("span", { class: "ic", title: t("ui.openTip"), onclick: e => { e.stopPropagation(); CK.openChat(it.key, e); },
         onauxclick: e => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); CK.openChat(it.key, e); } } }, "↗")
@@ -1437,7 +1443,7 @@
     async ensureChats() { const s = sources.chats; if (!s.items.length && !s.done && !busy) { if (!(await s.restore())) await s.loadPage(); if (current === "chats") renderList(); } },
     showFolder(id) { togglePanel(true); switchTab("chats"); filters.chats.folder = id; filters.chats.tag = ""; renderFolders(); renderList(); },
     showTag(g) { togglePanel(true); switchTab("chats"); filters.chats.tag = g; renderFolders(); renderList(); },
-    switchTab, open: () => togglePanel(true), sel, saveSel, filters, chatBulk, libDelete,
+    switchTab, open: () => togglePanel(true), close: () => togglePanel(false), sel, saveSel, filters, chatBulk, libDelete,
     registerTab(def) { extraTabs.push(def); if (CK.store.data) renderTabs(); }
   };
   CK.ui = ui;

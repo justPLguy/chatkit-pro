@@ -1,0 +1,17 @@
+{
+  "appName": {
+    "message": "ChatKit Pro by JustPLGuy"
+  },
+  "appShortName": {
+    "message": "ChatKit Pro"
+  },
+  "appDesc": {
+    "message": "Xóa và lưu trữ hàng loạt đoạn chat ChatGPT, dọn Thư viện, thư mục, xuất, prompt, tìm kiếm. Miễn phí, không cần tài khoản."
+  },
+  "actionOn": {
+    "message": "BẬT (nhấp để tắt)"
+  },
+  "actionOff": {
+    "message": "TẮT (nhấp để bật)"
+  }
+}

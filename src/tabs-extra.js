@@ -161,6 +161,7 @@
   function matchesRule(r) {
     const lim = Date.now() - (+r.olderDays || 0) * 864e5;
     const old = i => { const d = CK.toDate(i.date); return d && d.getTime() < lim; };
+    if (r.target === "sort") return CK.autoFolders.candidates(r, CK.sources.chats.items);
     if (r.target === "files") return CK.sources.lib.items.filter(i => old(i) && (!r.onlyAI || i.generated) && (!r.onlyOutsideProjects || !i.project));
     const { stars, chatFolder } = CK.store.data;
     return CK.sources.chats.items.filter(i => old(i) && !(r.keepStarred && stars[i.key]) && !(r.keepFoldered && chatFolder[i.key]));
@@ -173,6 +174,12 @@
     const hits = matchesRule(r);
     if (!hits.length) { ui.setMsg(t("cl.nothing", { name: r.name })); return; }
     ui.sel[tab].clear(); hits.forEach(i => ui.sel[tab].add(i.key)); ui.saveSel(tab);
+    if (run && r.target === "sort") {
+      await CK.folders.assign(hits.map(i => i.key), r.folder);
+      ui.switchTab("chats"); ui.rerender();
+      ui.setMsg(t("fold.moved", { n: hits.length, name: CK.folders.get(r.folder)?.name }));
+      return;
+    }
     if (run) {
       if (tab === "lib") await ui.libDelete(hits.map(i => i.key));
       else await ui.chatBulk(r.action === "archive" ? "archive" : "delete", hits.map(i => i.key), "chats");
@@ -186,7 +193,12 @@
     const { el, select } = ui;
     const f = {
       name: el("input", { type: "text", value: r.name || "" }),
-      target: select([["chats", t("cl.tChats")], ["files", t("cl.tFiles")]], r.target || "chats", v => sync(v)),
+      target: select([["chats", t("cl.tChats")], ["files", t("cl.tFiles")], ["sort", "📁 " + t("af.target")]], r.target || "chats", v => sync(v)),
+      words: el("input", { type: "text", value: r.words || "", placeholder: t("af.wordsPh") }),
+      gpt: el("input", { type: "text", value: r.gpt || "", placeholder: t("af.gptPh") }),
+      folder: select(CK.folders.flat().map(x => [x.id, "\u00a0\u00a0".repeat(x.depth) + x.name]), r.folder || (CK.folders.flat()[0] || {}).id || "", () => {}),
+      auto: el("input", { type: "checkbox", checked: r.auto ?? true }),
+      err: el("p", { style: "color:#e5484d;margin:4px 0 0" }),
       olderDays: el("input", { type: "number", min: 0, value: r.olderDays ?? 90 }),
       keepStarred: el("input", { type: "checkbox", checked: r.keepStarred ?? true }),
       keepFoldered: el("input", { type: "checkbox", checked: r.keepFoldered ?? true }),
@@ -200,12 +212,22 @@
     const fileOpts = el("div", { class: "form" },
       el("label", { class: "chk" }, f.onlyAI, t("cl.onlyAI")), el("label", { class: "chk" }, f.onlyOutsideProjects, t("cl.onlyOutside")),
       el("p", { class: "muted" }, t("cl.filesDelete")));
-    function sync(v) { chatOpts.style.display = v === "chats" ? "" : "none"; fileOpts.style.display = v === "files" ? "" : "none"; }
+    const sortOpts = el("div", { class: "form" },
+      el("label", {}, t("af.words"), f.words), el("label", {}, t("af.gpt"), f.gpt),
+      CK.folders.flat().length ? el("label", {}, t("af.folder"), f.folder) : el("p", { class: "muted" }, t("af.noFolders")),
+      el("label", { class: "chk" }, f.auto, t("af.auto")), el("p", { class: "muted" }, t("af.howTo")), f.err);
+    const olderRow = el("label", {}, t("cl.older"), f.olderDays);
+    function sync(v) { chatOpts.style.display = v === "chats" ? "" : "none"; fileOpts.style.display = v === "files" ? "" : "none"; sortOpts.style.display = v === "sort" ? "" : "none"; olderRow.style.display = v === "sort" ? "none" : ""; }
     sync(r.target || "chats");
+    const sortValue = () => {
+      if (!CK.folders.get(f.folder.value)) { f.err.textContent = t("af.noFolders"); return false; }
+      if (!CK.autoFolders.wordsOf({ words: f.words.value }).length && !CK.autoFolders.gizmoOf(f.gpt.value)) { f.err.textContent = t("af.need"); return false; }
+      return { name: f.name.value.trim() || t("af.target"), target: "sort", words: f.words.value.trim(), gpt: f.gpt.value.trim(), folder: f.folder.value, auto: f.auto.checked, olderDays: 0 };
+    };
     const res = await ui.modal(r.id ? t("cl.edit") : t("cl.new"), () => el("div", { class: "form" },
       el("label", {}, t("cl.name"), f.name), el("label", {}, t("cl.target"), f.target),
-      el("label", {}, t("cl.older"), f.olderDays), chatOpts, fileOpts),
-      [{ label: t("ui.cancel"), result: null }, { label: t("ui.save"), cls: "primary", value: () => ({
+      olderRow, chatOpts, fileOpts, sortOpts),
+      [{ label: t("ui.cancel"), result: null }, { label: t("ui.save"), cls: "primary", value: () => f.target.value === "sort" ? sortValue() : ({
         name: f.name.value.trim() || t("cl.unnamed"), target: f.target.value, olderDays: +f.olderDays.value || 0,
         keepStarred: f.keepStarred.checked, keepFoldered: f.keepFoldered.checked, onlyAI: f.onlyAI.checked,
         onlyOutsideProjects: f.onlyOutsideProjects.checked, action: f.target.value === "files" ? "delete" : f.action.value }) }]);
@@ -215,7 +237,10 @@
     await CK.store.save("rules");
   }
 
-  const describe = r => r.target === "files"
+  const describe = r => r.target === "sort"
+    ? [CK.autoFolders.wordsOf(r).length ? t("af.dWords", { words: r.words }) : "", CK.autoFolders.gizmoOf(r.gpt) ? t("af.dGpt", { gpt: CK.autoFolders.gizmoOf(r.gpt) }) : ""].filter(Boolean).join(" + ")
+      + " → 📁 " + (CK.folders.get(r.folder)?.name || "?") + (r.auto ? " · " + t("af.dAuto") : "")
+    : r.target === "files"
     ? t("cl.descFiles", { d: r.olderDays }) + (r.onlyAI ? ", " + t("cl.onlyAI").toLowerCase() : "") + (r.onlyOutsideProjects ? ", " + t("cl.onlyOutside").toLowerCase() : "") + " → " + t("cl.aDelete").toLowerCase()
     : t("cl.descChats", { d: r.olderDays }) + (r.keepStarred ? ", " + t("cl.keepStarred").toLowerCase() : "") + (r.keepFoldered ? ", " + t("cl.keepFoldered").toLowerCase() : "") + " → " + (r.action === "archive" ? t("cl.aArchive") : t("cl.aDelete")).toLowerCase();
 

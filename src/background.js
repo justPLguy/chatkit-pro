@@ -119,14 +119,14 @@ async function checkUpdate(force = false) {
 // Instalacja nie otwiera niczego. Wyłączysz to w ⚙ Ustawieniach („Pokaż »Co nowego« po aktualizacji”).
 // Od 1.5.0 strona jest na własnej domenie (stary adres justplguy.github.io/chatkit-pro przekierowuje tutaj).
 const WHATS_NEW = "https://chatkit.justplguy.com/releases/";
-const SITE_LANGS = ["en", "pl", "fr", "de", "es", "pt-BR", "it", "nl", "cs", "uk", "tr", "ja", "zh-CN", "ko"];
+const SITE_LANGS = ["en", "pl", "fr", "de", "es", "pt-BR", "it", "nl", "cs", "uk", "tr", "ja", "zh-CN", "ko", "id", "vi", "ru", "hi", "th", "zh-TW"];
 function siteLang(pref) {
   for (const l of [pref, chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()]) {
     if (!l || l === "auto") continue;
     if (SITE_LANGS.includes(l)) return l;
     const c = String(l).slice(0, 2).toLowerCase();
     if (c === "pt") return "pt-BR";
-    if (c === "zh") return "zh-CN";
+    if (c === "zh") return /^zh[-_](tw|hk|mo|hant)/i.test(l) ? "zh-TW" : "zh-CN";
     if (SITE_LANGS.includes(c)) return c;
   }
   return "en";

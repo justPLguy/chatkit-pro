@@ -1,0 +1,17 @@
+{
+  "appName": {
+    "message": "ChatKit Pro by JustPLGuy"
+  },
+  "appShortName": {
+    "message": "ChatKit Pro"
+  },
+  "appDesc": {
+    "message": "ChatGPT चैट एक साथ हटाएँ और संग्रह करें, लाइब्रेरी साफ़ करें, फ़ोल्डर, एक्सपोर्ट, प्रॉम्प्ट, खोज। मुफ़्त, बिना अकाउंट।"
+  },
+  "actionOn": {
+    "message": "चालू (बंद करने के लिए क्लिक करें)"
+  },
+  "actionOff": {
+    "message": "बंद (चालू करने के लिए क्लिक करें)"
+  }
+}

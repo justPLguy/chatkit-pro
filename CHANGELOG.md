@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.7.0 — 2026-11-29
+### English
+- 📁 **Auto-folders** — a new rule in the Cleanup tab, “Sort into a folder”: words in the title (separated with commas; upper/lower case and accents don't matter) and/or a link to a custom GPT → a folder. With “Sort new chats automatically” on, new chats land in the folder by themselves every time the chat list refreshes. Only chats without a folder are moved; a chat you take out of a folder yourself is left alone
+- ⤵ **Insert a chat as context** — click ⤵ next to any chat in the Chats tab (or press Shift+Enter in quick jump) and choose “Whole chat” or “Only my messages”: the text goes into the message box of the chat you have open, ready to edit before you send it. Very long chats are trimmed to the most recent messages; if the message box isn't found, the text is copied to the clipboard
+- 🌍 **6 new languages** — Indonesian, Vietnamese, Russian, Hindi, Thai and Chinese (Traditional): 20 languages in total, starter prompts included
+- 🧹 **Clearer Cleanup tab** — the text at the top of the Cleanup tab now explains every kind of rule; checkboxes in windows sit next to their labels
+### Polski
+- 📁 **Auto-foldery** — nowa reguła w zakładce Sprzątanie, „Do folderu”: słowa w tytule (po przecinku; wielkość liter i polskie znaki nie mają znaczenia) i/lub link do własnego GPT → folder. Z włączonym „Przenoś nowe czaty automatycznie” nowe czaty same trafiają do folderu przy każdym odświeżeniu listy czatów. Przenoszone są tylko czaty bez folderu; czat, który sam wyjmiesz z folderu, reguła zostawia w spokoju
+- ⤵ **Wstaw czat jako kontekst** — kliknij ⤵ przy dowolnym czacie w zakładce Czaty (albo Shift+Enter w szybkim skoku) i wybierz „Cały czat” albo „Tylko moje wiadomości”: tekst trafia do pola wiadomości otwartego czatu i możesz go poprawić przed wysłaniem. Bardzo długie czaty są przycinane do najnowszych wiadomości; gdy nie ma pola wiadomości, tekst trafia do schowka
+- 🌍 **6 nowych języków** — indonezyjski, wietnamski, rosyjski, hindi, tajski i chiński tradycyjny: razem 20 języków, z promptami na start
+- 🧹 **Czytelniejsze Sprzątanie** — opis na górze zakładki Sprzątanie wyjaśnia teraz każdy rodzaj reguły; pola wyboru w oknach stoją obok swoich opisów
+
 ## v1.6.0 — 2026-11-27
 ### English
 - ⏳ **Message queue** — keep typing while ChatGPT answers: press Enter and your message waits in a queue above the message box (Ctrl+Shift+Enter = always queue). When the answer is finished, ChatKit Pro sends the next one by itself. Edit, reorder, pause or clear the queue; it stays in its own chat and its own tab

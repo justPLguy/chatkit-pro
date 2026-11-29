@@ -1,0 +1,17 @@
+{
+  "appName": {
+    "message": "ChatKit Pro by JustPLGuy"
+  },
+  "appShortName": {
+    "message": "ChatKit Pro"
+  },
+  "appDesc": {
+    "message": "批次刪除與封存 ChatGPT 對話、清理檔案庫、資料夾、匯出、提示詞、搜尋。免費，無需帳號。"
+  },
+  "actionOn": {
+    "message": "已開啟（點擊關閉）"
+  },
+  "actionOff": {
+    "message": "已關閉（點擊開啟）"
+  }
+}
