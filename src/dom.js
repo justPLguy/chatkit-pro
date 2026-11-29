@@ -150,8 +150,8 @@
     STOP_TESTID: '[data-testid="stop-button"], button[data-testid*="stop" i]',
     SEND_TESTID: '[data-testid="send-button"], #composer-submit-button, button[data-testid*="send-button" i]',
     STREAM_SEL: '.result-streaming, [data-is-streaming="true"], .streaming-animation',
-    STOP_LABEL: /^(stop|zatrzymaj|arr[eê]ter|stopper|anhalten|stoppen|detener|parar|interromp|interrompi|zastavit|зупинити|остановить|durdur|停止|中止|중지|멈추기)/i,
-    SEND_LABEL: /^(send|wyślij|envoyer|senden|absenden|enviar|invia|verzend|versturen|odeslat|надіслати|отправить|gönder|送信|发送|發送|보내기)/i,
+    STOP_LABEL: /^(stop|zatrzymaj|arr[eê]ter|stopper|anhalten|stoppen|detener|parar|interromp|interrompi|zastavit|зупинити|остановить|durdur|停止|中止|중지|멈추기|hentikan|dừng|रोकें|หยุด)/i,
+    SEND_LABEL: /^(send|wyślij|envoyer|senden|absenden|enviar|invia|verzend|versturen|odeslat|надіслати|отправить|gönder|送信|发送|發送|傳送|보내기|kirim|gửi|भेजें|ส่ง)/i,
     iconOf(b) {
       const u = b.querySelector("svg use"), p = b.querySelector("svg path, svg rect");
       return { href: (u && (u.getAttribute("href") || u.getAttribute("xlink:href"))) || "", d: p ? (p.tagName.toLowerCase() === "rect" ? "rect" : (p.getAttribute("d") || "")) : "" };

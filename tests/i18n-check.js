@@ -7,6 +7,8 @@ vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n.js"), "utf8").replace("(() => {\n  const CK = window.CK;", "(() => {\n  const CK = window.CK;"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-more.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-16.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-17.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-17f.js"), "utf8"), ctx);
 const DICT = ctx.window.CK.I18N;
 const used = new Set();
 for (const f of fs.readdirSync(SRC)) {
@@ -30,7 +32,7 @@ process.exitCode = bad ? 1 : 0;
 
 // Wykrywanie języka: kody z regionem i warianty (od 1.3.0)
 const CK = ctx.window.CK;
-const cases = [["pt-BR", "pt-BR"], ["pt-PT", "pt-BR"], ["zh-CN", "zh-CN"], ["zh-TW", "zh-CN"], ["ja", "ja"], ["ko-KR", "ko"], ["uk-UA", "uk"], ["es-MX", "es"], ["sv-SE", "en"], ["de-AT", "de"]];
+const cases = [["pt-BR", "pt-BR"], ["pt-PT", "pt-BR"], ["zh-CN", "zh-CN"], ["zh-TW", "zh-TW"], ["zh-HK", "zh-TW"], ["zh-Hant-TW", "zh-TW"], ["zh-SG", "zh-CN"], ["ru-RU", "ru"], ["id-ID", "id"], ["vi", "vi"], ["hi-IN", "hi"], ["th-TH", "th"], ["ja", "ja"], ["ko-KR", "ko"], ["uk-UA", "uk"], ["es-MX", "es"], ["sv-SE", "en"], ["de-AT", "de"]];
 for (const [inp, want] of cases) {
   ctx.document.documentElement.lang = inp; ctx.navigator.language = inp;
   CK.applyLang();

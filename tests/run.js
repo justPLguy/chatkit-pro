@@ -522,12 +522,12 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
     assert(all.length === 3 && all[0].kind === "doc" && all[0].id === "t_doc1" && ok2 && d2[0].url.endsWith("/backend-api/share/post/t_doc1"), "udostępnione linki: wpisy z Canvas (lista + DELETE /share/post/{id})");
   }
 
-  // 1.3.0: pakiet startowy promptów we wszystkich 14 językach
+  // 1.3.0: pakiet startowy promptów we wszystkich językach (od 1.7.0: 20)
   {
     const langs = Object.keys(w.CK.I18N), P = w.CK.prompts;
     const bad = langs.filter(l => { const s = P.starter(l); return s.length !== 10 || s.some(p => !p.title || !p.text || !P.vars(p.text).length); });
     const notEn = langs.filter(l => l !== "en" && P.starter(l)[0].title === P.starter("en")[0].title);
-    assert(langs.length === 14 && !bad.length && !notEn.length, "prompty: pakiet startowy w 14 językach (bez angielskiego zastępstwa)");
+    assert(langs.length === 20 && !bad.length && !notEn.length, "prompty: pakiet startowy w 20 językach (bez angielskiego zastępstwa)");
     // niezmienione prompty startowe idą za językiem, zmienione zostają
     const before = w.CK.store.data.prompts;
     const pl = P.starter("pl").map(({ starter, sidx, ...x }) => x); // jak z 1.2.0 (bez znacznika)
@@ -537,6 +537,35 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
     const it = P.starter("it");
     assert(n === 9 && pl[0].title === it[0].title && pl[1].title === "Popraw tekst" && pl[1].text.endsWith("(moja zmiana)") && pl[2].title === it[2].title && pl[2].uses === 7 && pl[2].fav, "prompty: zmiana języka tłumaczy niezmienione prompty startowe, zmienione zostają");
     w.CK.store.data.prompts = before;
+  }
+
+  // 1.7.0: auto-foldery (reguła „Do folderu”) i czat jako kontekst
+  {
+    const AF = w.CK.autoFolders, d = w.CK.store.data;
+    const f = await w.CK.folders.create("Finanse");
+    const items = [{ key: "a1", title: "Faktura za prąd" }, { key: "a2", title: "Przepis na zupę" }, { key: "a3", title: "Rachunek", gizmo: "g-abc123" },
+      { key: "a4", title: "Inne", gizmo: "g-abc123" }, { key: "a5", title: "FAKTURA nr 2" }];
+    const r1 = { target: "sort", words: "faktura, rachunek", folder: f.id, auto: true };
+    assert(AF.matches(r1, items[0]) && !AF.matches(r1, items[1]) && AF.matches(r1, items[2]) && AF.matches({ ...r1, words: "przepis na zupe" }, items[1]), "auto-foldery: słowa w tytule bez wielkości liter i polskich znaków");
+    assert(AF.gizmoOf("https://chatgpt.com/g/g-abc123-moj-gpt") === "g-abc123" && AF.gizmoOf("g-abc123") === "g-abc123" && AF.gizmoOf("brak") === "", "auto-foldery: ID GPT z linku");
+    const r2 = { target: "sort", gpt: "https://chatgpt.com/g/g-abc123-moj-gpt", folder: f.id };
+    assert(!AF.matches(r2, items[0]) && AF.matches(r2, items[3]) && !AF.matches({ target: "sort", folder: f.id }, items[0]), "auto-foldery: czaty z danego GPT, pusta reguła nic nie łapie");
+    const rulesBefore = d.rules; d.rules = [{ id: "r_t", ...r1 }];
+    d.chatFolder.a3 = "f_inny";
+    d.chatFolder.a1 = f.id; await w.CK.folders.assign(["a1"], null); // ręcznie wyjęty z folderu → reguła go nie rusza
+    const n = await AF.apply(items);
+    assert(n === 1 && d.chatFolder.a5 === f.id && !d.chatFolder.a1 && d.chatFolder.a3 === "f_inny" && !d.chatFolder.a2, "auto-foldery: automatycznie tylko czaty bez folderu i niewyjęte ręcznie");
+    assert(AF.candidates(r1, items).map(i => i.key).join() === "a1" && AF.candidates({ ...r1, folder: "f_nie_ma" }, items).length === 0, "auto-foldery: podgląd (ręczne uruchomienie) pomija czaty w folderach i regułę bez folderu");
+    d.rules = rulesBefore; ["a1", "a3", "a5"].forEach(k => delete d.chatFolder[k]); d.autoOff = {};
+    // czat jako kontekst
+    const node = (id, role, txt, parent) => ({ message: { id, author: { role }, content: { content_type: "text", parts: [txt] } }, parent });
+    const conv = { title: "Stary czat", current_node: "n3", mapping: { n1: node("m1", "user", "Pytanie 1", null), n2: node("m2", "assistant", "Odpowiedź 1", "n1"), n3: node("m3", "user", "Pytanie 2", "n2") } };
+    const all = w.CK.context.build(conv, "all"), mine = w.CK.context.build(conv, "mine");
+    assert(all.n === 3 && all.text.includes("Odpowiedź 1") && all.text.includes("Stary czat") && mine.n === 2 && !mine.text.includes("Odpowiedź 1") && mine.text.includes("Pytanie 2"), "kontekst: cały czat / tylko moje wiadomości");
+    const big = { title: "Długi", current_node: "b20", mapping: {} };
+    for (let i = 1; i <= 20; i++) big.mapping["b" + i] = node("x" + i, i % 2 ? "user" : "assistant", ("wiadomość " + i + " ").repeat(500), i > 1 ? "b" + (i - 1) : null);
+    const bb = w.CK.context.build(big, "all");
+    assert(bb.cut > 0 && bb.n + bb.cut === 20 && bb.text.length < w.CK.context.LIMIT + 400 && bb.text.includes("wiadomość 20"), "kontekst: długi czat obcięty do ostatnich wiadomości");
   }
 
   // niezalogowany: czytelny komunikat zamiast błędu

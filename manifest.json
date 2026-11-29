@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "short_name": "__MSG_appShortName__",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "__MSG_appDesc__",
   "default_locale": "en",
   "browser_specific_settings": {
@@ -54,6 +54,8 @@
         "src/i18n.js",
         "src/i18n-more.js",
         "src/i18n-16.js",
+        "src/i18n-17.js",
+        "src/i18n-17f.js",
         "src/dom.js",
         "src/export.js",
         "src/timestamps.js",
@@ -71,7 +73,8 @@
         "src/history.js",
         "src/notes.js",
         "src/highlights.js",
-        "src/palette.js"
+        "src/palette.js",
+        "src/f17.js"
       ],
       "run_at": "document_idle"
     }

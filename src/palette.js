@@ -58,6 +58,7 @@
   const ICON = { chat: "💬", folder: "📁", prompt: "📚", tag: "#" };
 
   async function go(r, e) {
+    if (r.kind === "chat" && r.ctx) return CK.context && CK.context.insert(r.id, r.label);
     if (r.kind === "chat") CK.openChat(r.id, e);
     else if (r.kind === "folder") CK.ui.showFolder(r.id);
     else if (r.kind === "tag") CK.ui.showTag(r.id);
@@ -74,12 +75,13 @@
       let vis = [], idx = 0, chosen = null, closeFn, ev = null;
       const q = el("input", { type: "search", placeholder: t("pal.ph"), style: "width:100%" });
       const listBox = el("div", { class: "pal" });
-      const hint = el("p", { class: "muted", style: "margin:8px 0 0" }, t("pal.hint"));
+      const hint = el("p", { class: "muted", style: "margin:8px 0 0" }, t("pal.hint"), el("br"), t("ctx.hint"));
       const draw = () => {
         vis = results(q.value); idx = Math.min(idx, Math.max(0, vis.length - 1));
         listBox.replaceChildren(...vis.map((r, i) => {
           const row = el("div", { class: "palrow" + (i === idx ? " on" : ""), onclick: e => { chosen = r; ev = e; closeFn(true); } },
-            el("span", { class: "pi" }, ICON[r.kind]), el("span", { class: "pl" }, (r.star ? "★ " : "") + r.label), el("span", { class: "ps" }, r.sub || ""));
+            el("span", { class: "pi" }, ICON[r.kind]), el("span", { class: "pl" }, (r.star ? "★ " : "") + r.label), el("span", { class: "ps" }, r.sub || ""),
+            r.kind === "chat" ? el("span", { class: "ic", title: t("ctx.btn"), style: "cursor:pointer;margin-left:6px", onclick: e => { e.stopPropagation(); chosen = { ...r, ctx: true }; closeFn(true); } }, "⤵") : null);
           row.addEventListener("mousemove", () => { if (idx !== i) { idx = i; mark(); } });
           return row;
         }));
@@ -90,6 +92,7 @@
       q.addEventListener("keydown", e => {
         if (e.key === "ArrowDown") { e.preventDefault(); idx = Math.min(vis.length - 1, idx + 1); mark(); }
         else if (e.key === "ArrowUp") { e.preventDefault(); idx = Math.max(0, idx - 1); mark(); }
+        else if (e.key === "Enter" && e.shiftKey && vis[idx] && vis[idx].kind === "chat") { e.preventDefault(); chosen = { ...vis[idx], ctx: true }; closeFn(true); }
         else if (e.key === "Enter" && vis[idx]) { e.preventDefault(); chosen = vis[idx]; ev = e; closeFn(true); }
         else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFn(null); }
       });

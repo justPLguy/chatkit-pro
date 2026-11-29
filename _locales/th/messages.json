@@ -1,0 +1,17 @@
+{
+  "appName": {
+    "message": "ChatKit Pro by JustPLGuy"
+  },
+  "appShortName": {
+    "message": "ChatKit Pro"
+  },
+  "appDesc": {
+    "message": "ลบและเก็บถาวรแชต ChatGPT ทีละหลายรายการ ล้างคลัง โฟลเดอร์ ส่งออก พรอมต์ ค้นหา ฟรี ไม่ต้องมีบัญชี"
+  },
+  "actionOn": {
+    "message": "เปิด (คลิกเพื่อปิด)"
+  },
+  "actionOff": {
+    "message": "ปิด (คลิกเพื่อเปิด)"
+  }
+}

@@ -429,7 +429,10 @@
       if (DICT[full]) return full;                       // np. pt-BR, zh-CN
       const c = full.slice(0, 2).toLowerCase();
       if (c === "pt" && DICT["pt-BR"]) return "pt-BR";   // pt-PT itd. → pt-BR
-      if (c === "zh" && DICT["zh-CN"]) return "zh-CN";   // zh-TW itd. → zh-CN
+      if (c === "zh") {                                  // zh-TW/HK/MO/Hant → zh-TW, reszta → zh-CN
+        if (/^zh[-_](tw|hk|mo|hant)/i.test(full) && DICT["zh-TW"]) return "zh-TW";
+        if (DICT["zh-CN"]) return "zh-CN";
+      }
       if (DICT[c]) return c;
     }
     return "en";
