@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.8.0 — 2026-12-06
+### English
+- ☑️ **Actions appear when you select** — the bar at the bottom of the Chats and Archive tabs stays clean until you select chats; then it shows “N selected”, ★, 📁 Move to…, Archive (Restore), Delete and ⋯ More (Export…, Rename, Links, Tags, Project, Deselect). Button names are unchanged
+- ⬇ **Export in one window** — ⋯ More → Export… opens one window with all formats (Markdown, Markdown + YAML, HTML, PDF, ZIP · Markdown / HTML / JSON, pick messages); it remembers your last choice
+- 📋 **Rule templates** — Cleanup → 📋 Rule templates: tick ready-made rules (Gifts, Work, Code, Study — sorting into a folder by title words, the folder is created if needed; archive old chats; delete old AI images) and add them in one click. Every rule can be edited later
+- 🗄 **Full backup** — one ZIP with all your chats as Markdown files (archived chats optional) plus your ChatKit Pro data as JSON (folders, tags, stars, prompts, notes, highlights, rules) and a README. Chats are downloaded one by one at a calm pace, with a Stop button. Button under the chat list (nothing selected) and in ⚙ Settings
+- 🗂 **Tidier tabs** — Bookmarks & notes and Statistics moved to ⋯ More next to the tabs; Load all disappears once the whole list is loaded
+- ✨ **A short “what's changed” card** once after the update
+- 🔧 **Chat list on some accounts** — when ChatGPT reports fewer chats than are already loaded, ChatKit Pro no longer stops loading the list early or calls it complete, and the background refresh no longer replaces a large remembered list with a much smaller one
+### Polski
+- ☑️ **Akcje po zaznaczeniu** — pasek na dole zakładek Czaty i Archiwum jest pusty, dopóki nie zaznaczysz czatów; wtedy pokazuje „Zaznaczono: N”, ★, 📁 Przenieś do…, Archiwizuj (Przywróć), Usuń i ⋯ Więcej (Eksport…, Zmień nazwy, Linki, Tagi, Projekt, Odznacz). Nazwy przycisków bez zmian
+- ⬇ **Eksport w jednym oknie** — ⋯ Więcej → Eksport… otwiera jedno okno ze wszystkimi formatami (Markdown, Markdown + YAML, HTML, PDF, ZIP · Markdown / HTML / JSON, wybór wiadomości); zapamiętuje ostatni wybór
+- 📋 **Szablony reguł** — Sprzątanie → 📋 Szablony reguł: zaznacz gotowe reguły (Prezenty, Praca, Kod, Nauka — przenoszenie do folderu według słów w tytule, folder tworzy się sam; archiwizacja starych czatów; usuwanie starych obrazów AI) i dodaj je jednym kliknięciem. Każdą regułę można potem edytować
+- 🗄 **Pełna kopia zapasowa** — jeden ZIP ze wszystkimi czatami jako pliki Markdown (archiwum opcjonalnie), danymi ChatKit Pro w JSON (foldery, tagi, gwiazdki, prompty, notatki, zakreślenia, reguły) i plikiem README. Czaty pobierane są po kolei, w spokojnym tempie, z przyciskiem Stop. Przycisk pod listą czatów (gdy nic nie jest zaznaczone) i w ⚙ Ustawieniach
+- 🗂 **Schludniejsze zakładki** — Zakładki i notatki oraz Statystyki są w ⋯ Więcej obok zakładek; Wczytaj wszystkie znika, gdy cała lista jest już wczytana
+- ✨ **Krótka karta „co się zmieniło”** raz po aktualizacji
+- 🔧 **Lista czatów na niektórych kontach** — gdy ChatGPT podaje mniej czatów, niż jest już wczytanych, ChatKit Pro nie przerywa wczytywania listy i nie uznaje jej za kompletną, a odświeżanie w tle nie podmienia dużej zapamiętanej listy na dużo mniejszą
+
 ## v1.7.0 — 2026-11-29
 ### English
 - 📁 **Auto-folders** — a new rule in the Cleanup tab, “Sort into a folder”: words in the title (separated with commas; upper/lower case and accents don't matter) and/or a link to a custom GPT → a folder. With “Sort new chats automatically” on, new chats land in the folder by themselves every time the chat list refreshes. Only chats without a folder are moved; a chat you take out of a folder yourself is left alone

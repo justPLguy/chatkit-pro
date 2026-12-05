@@ -90,6 +90,7 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   const $ = s => root.querySelector(s);
   const $$ = s => [...root.querySelectorAll(s)];
   const btn = t => $$("button").find(b => b.textContent.trim().startsWith(t));
+  const moreTab = async n => { $$("#tabs button").find(b => b.textContent.startsWith("⋯")).click(); await sleep(30); $$(".popmenu .pmi").find(b => b.textContent.includes(n)).click(); };
 
   // timestamps — także gdy ChatGPT nadpisze klasy <html> i usunie styl z <head>
   w.document.documentElement.className = "dark";
@@ -149,7 +150,12 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   assert($$("#list .tag").length === 3, "tag folderu przy czatach");
 
   // eksport md
-  btn("⬇ Eksport").click(); await sleep(1500);
+  // 1.8: bez zaznaczenia nie ma paska akcji; po zaznaczeniu — licznik i „⋯ Więcej”
+  assert($("[data-selcount]") && $("[data-selcount]").textContent.includes("3"), "licznik zaznaczonych w pasku");
+  $$("#actions button").find(x => x.textContent.startsWith("⋯")).click(); await sleep(50);
+  $$(".popmenu .pmi").find(x => x.textContent.includes("Eksport")).click(); await sleep(50);
+  assert($(".modal .fmtlist"), "okno eksportu z formatami");
+  $$(".modal button").find(x => x.textContent.includes("Eksport")).click(); await sleep(1500);
   assert(downloads.some(d => d.name && d.name.endsWith(".md")), "eksport md pobrany");
   const md = w.CK._export.toMarkdown({ id: "x", title: "T", create_time: now, update_time: now, msgs: w.CK.linearize(conv) });
   assert(md.includes("Hej **świecie**") && md.includes("```js"), "markdown zawiera treść");
@@ -248,16 +254,19 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   assert(mm.querySelectorAll(".e").length === 1, "minimapa: 1 pytanie w spisie");
   mm.querySelector(".e .act span").click(); await sleep(100);
   assert(Object.keys(w.CK.store.data.bookmarks).length === 1, "zakładka zapisana z minimapy");
-  tab("Zakładki i notatki").click(); await sleep(100);
+  await moreTab("Zakładki i notatki"); await sleep(100);
   assert($$(".card").length === 1, "zakładka widoczna w panelu");
 
   // reguły sprzątania
   tab("Sprzątanie").click(); await sleep(100);
-  btn("Dodaj przykładowe reguły").click(); await sleep(200);
+  btn("📋 Szablony reguł").click(); await sleep(50);
+  assert($$(".modal input[type=checkbox]").length === 6, "6 szablonów reguł");
+  $$(".modal input[type=checkbox]").slice(4).forEach(c => { c.checked = true; });
+  $$(".modal button").find(b => b.textContent === "Dodaj").click(); await sleep(200);
   assert(w.CK.store.data.rules.length === 2 && $$(".card").length === 3 && $$(".card")[2].textContent.includes("Udostępnione linki"), "przykładowe reguły dodane");
 
   // statystyki
-  tab("Statystyki").click(); await sleep(100);
+  await moreTab("Statystyki"); await sleep(100);
   assert($$(".kpi").length >= 8 && $$(".barrow").length >= 12, "statystyki: kafelki + 12 miesięcy");
 
   // pasek boczny ChatGPT: gwiazdka i folder

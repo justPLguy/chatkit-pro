@@ -9,6 +9,7 @@ vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-more.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-16.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-17.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-17f.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-18.js"), "utf8"), ctx);
 const DICT = ctx.window.CK.I18N;
 const used = new Set();
 for (const f of fs.readdirSync(SRC)) {
@@ -17,6 +18,8 @@ for (const f of fs.readdirSync(SRC)) {
 }
 for (const k of ["delete", "archive", "unarchive"]) { used.add("confirm.chat." + k); used.add("prog." + k); }
 for (const k of ["toc", "marks", "notes"]) used.add("mm.view." + k);
+for (const k of ["Gifts", "Work", "Code", "Study"]) ["n18.tpl", "n18.tplW", "n18.tplF"].forEach(p => used.add(p + k));
+used.add("n18.tplOldChats"); used.add("n18.tplOldImages"); ["n18.tpl", "n18.tplW", "n18.tplF"].forEach(p => used.delete(p));
 for (const k of [...used]) if (k.endsWith(".")) used.delete(k);
 let bad = 0;
 for (const lang of Object.keys(DICT)) {

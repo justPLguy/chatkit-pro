@@ -158,6 +158,35 @@
     { name: t("cl.preset2"), target: "files", olderDays: 30, onlyAI: true, action: "delete" }
   ];
 
+  // od 1.8: szablony reguł — gotowe reguły do zaznaczenia (słowa i nazwy folderów w języku wtyczki)
+  const TEMPLATES = () => [
+    { id: "gifts", icon: "🎁", sort: "Gifts" }, { id: "work", icon: "💼", sort: "Work" }, { id: "code", icon: "💻", sort: "Code" }, { id: "study", icon: "📚", sort: "Study" },
+    { id: "oldChats", icon: "🗄", rule: { target: "chats", olderDays: 90, keepStarred: true, keepFoldered: true, action: "archive" } },
+    { id: "oldImages", icon: "🖼", rule: { target: "files", olderDays: 30, onlyAI: true, action: "delete" } }
+  ];
+  async function templateFlow(ui) {
+    const { el } = ui;
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const items = TEMPLATES().map(x => ({ ...x, name: x.icon + " " + t("n18.tpl" + cap(x.id)), cb: el("input", { type: "checkbox" }) }));
+    const sub = x => x.sort ? t("af.dWords", { words: t("n18.tplW" + cap(x.id)) }) + " → 📁 " + t("n18.tplF" + cap(x.id)) : describe({ ...x.rule });
+    const ok = await ui.modal("📋 " + t("n18.tplTitle"), () => el("div", { class: "form" },
+      el("p", { class: "muted", style: "margin:0 0 6px" }, t("n18.tplHow")),
+      ...items.map(x => el("label", { class: "chk", style: "align-items:flex-start" }, x.cb, el("span", {}, el("b", {}, x.name), el("br"), el("span", { class: "muted", style: "font-size:12px" }, sub(x)))))),
+      [{ label: t("ui.cancel"), result: null }, { label: t("n18.tplAdd"), cls: "primary", value: () => items.filter(x => x.cb.checked) }]);
+    if (!ok || !ok.length) return;
+    const rules = CK.store.data.rules;
+    for (const x of ok) {
+      if (x.sort) {
+        const fname = t("n18.tplF" + cap(x.id));
+        let f = CK.folders.flat().find(z => z.name.toLowerCase() === fname.toLowerCase());
+        if (!f) f = await CK.folders.create(fname);
+        rules.push({ id: CK.uid("r"), name: x.name, target: "sort", words: t("n18.tplW" + cap(x.id)), gpt: "", folder: f.id, auto: true, olderDays: 0 });
+      } else rules.push({ id: CK.uid("r"), name: x.name, ...x.rule });
+    }
+    await CK.store.save("rules");
+    ui.setMsg(t("n18.tplAdded", { n: ok.length }));
+  }
+
   function matchesRule(r) {
     const lim = Date.now() - (+r.olderDays || 0) * 864e5;
     const old = i => { const d = CK.toDate(i.date); return d && d.getTime() < lim; };
@@ -260,7 +289,7 @@
       el("p", { class: "muted", style: "margin:0 0 10px" }, t("cl.howTo")),
       el("div", { class: "rowb", style: "margin:0 0 12px" },
         button("＋ " + t("cl.new"), () => editRule({}, ui), { class: "primary" }),
-        button(t("cl.addPresets"), async () => { CK.store.data.rules.push(...PRESETS().map(p => ({ id: CK.uid("r"), ...p }))); await CK.store.save("rules"); })),
+        button("📋 " + t("n18.tplBtn"), () => templateFlow(ui))),
       listBox, renderShares(ui)));
   }
 
