@@ -94,6 +94,7 @@ ${c.msgs.map(m => `<div class="msg ${m.role}"><div class="who">${m.role === "use
     created: CK.toDate(c.create_time)?.toISOString() || null, updated: CK.toDate(c.update_time)?.toISOString() || null,
     messages: c.msgs.map(m => ({ role: m.role, time: CK.toDate(m.time)?.toISOString() || null, text: m.text })) }, null, 2);
 
+  CK.chatToMarkdown = toMarkdown; // od 1.8: kopia całości (panel.js)
   // Jeden plik na czat: „2026-11-17 Tytuł.md” (data ostatniej zmiany), w ZIP-ie.
   function zipChats(convs, kind) {
     const ext = kind === "json" ? "json" : kind === "obs" ? "md" : kind;

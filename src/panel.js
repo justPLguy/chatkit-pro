@@ -58,6 +58,11 @@
           if (gen !== this.gen) return; // lista wyczyszczona w międzyczasie (np. przywrócenie z archiwum) — wynik nieaktualny
           const seen = new Set();
           const fresh = all.filter(c => !this.gone.has(c.key) && !seen.has(c.key) && seen.add(c.key));
+          // od 1.8: gdy ChatGPT nagle zwraca dużo mniej czatów niż znamy, nie kasujemy zapamiętanej listy — tylko dokładamy nowe
+          if (this.items.length > 200 && fresh.length < this.items.length / 2) {
+            const known = new Set(this.items.map(i => i.key)); fresh.forEach(c => { if (!known.has(c.key)) this.items.unshift(c); });
+            this.total = null; this.done = false; this.syncedAt = Date.now(); this.syncedOnce = true; this.persist(); onDone && onDone(); return;
+          }
           this.items = fresh; this.offset = fresh.length; this.total = fresh.length; this.done = true; this.syncedAt = Date.now(); this.noCache = false; this.syncedOnce = true;
           this.persist();
           // od 1.7.0: auto-foldery (reguły „Do folderu” z opcją „automatycznie”)
@@ -79,8 +84,9 @@
         list.forEach(c => { if (!known.has(c.key)) this.items.push(c); });
         if (!archived && CK.autoFolders && list.length) CK.autoFolders.apply(list).catch(() => {});
         this.offset += list.length;
-        if (total !== null) this.total = total;
-        if (!list.length || (this.total !== null && this.offset >= this.total)) this.done = true;
+        const tt = total !== null && total >= this.items.length ? total : null; // od 1.8: zaniżone „total” z ChatGPT ignorujemy
+        this.total = tt;
+        if (!list.length || (tt !== null && this.offset >= tt)) this.done = true;
         this.persist();
         return list.length;
       },
@@ -90,7 +96,8 @@
         let added = 0;
         for (const c of list) { const old = byKey.get(c.key); if (old) Object.assign(old, c); else { this.items.push(c); added++; } }
         this.offset += added;
-        if (total !== null) { this.total = total; this.done = this.offset >= total; }
+        if (total !== null && total >= this.items.length) { this.total = total; this.done = this.offset >= total; }
+        else if (total !== null) { this.total = null; this.done = false; } // od 1.8: ChatGPT podał mniej niż mamy — nie udajemy „wszystkich”
         this.persist();
         if (!archived && CK.autoFolders && list.length) { try { const n = await CK.autoFolders.apply(list); if (n) setMsg(t("af.autoDone", { n })); } catch (e) { /* tylko udogodnienie */ } }
         return added;
@@ -272,6 +279,12 @@
     button:hover:not(:disabled) { background: var(--ck-bg5, #3a3a3a); }
     button:disabled { opacity: .4; cursor: default; }
     button.danger { background: #b91c1c; border-color: #b91c1c; }
+    .popmenu { position: absolute; z-index: 30; min-width: 180px; background: var(--ck-bg2, #26262b); border: 1px solid var(--ck-line, #3a3a40); border-radius: 10px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+    .popmenu .pmi { all: unset; cursor: pointer; padding: 7px 10px; border-radius: 7px; font-size: 13px; color: var(--ck-tx, #eee); white-space: nowrap; }
+    .popmenu .pmi:hover { background: var(--ck-bg3, #34343a); }
+    .selhint { font-size: 12px; margin-left: 4px; }
+    .selcount { font-size: 12.5px; margin-left: 4px; color: var(--ck-tx, #eee); }
+    .fmtlist { display: flex; flex-direction: column; gap: 6px; }
     button.danger:hover:not(:disabled) { background: #dc2626; }
     button.primary { background: #2563eb; border-color: #2563eb; }
     button.x { background: none; border: none; font-size: 18px; padding: 0 4px; }
@@ -466,9 +479,16 @@
     ...extraTabs.map(x => ({ id: x.id, label: x.label() }))
   ];
 
+  const MORE_TABS = ["notes", "stats"]; // od 1.8: rzadziej używane zakładki w menu „⋯ Więcej”
   function renderTabs() {
     const box = $("#tabs"); box.replaceChildren();
-    for (const x of allTabs()) box.append(button(x.label, () => { if (!busy) switchTab(x.id); }, { class: "tab" + (current === x.id ? " active" : ""), title: x.title || "" }));
+    const tabs = allTabs(), more = tabs.filter(x => MORE_TABS.includes(x.id));
+    for (const x of tabs.filter(x => !MORE_TABS.includes(x.id))) box.append(button(x.label, () => { if (!busy) switchTab(x.id); }, { class: "tab" + (current === x.id ? " active" : ""), title: x.title || "" }));
+    if (more.length) {
+      const cur = more.find(x => x.id === current);
+      const mb = button("⋯ " + (cur ? cur.label : t("n18.more")) + " ▾", e => { e.stopPropagation(); if (!busy) popMenu(mb, more.map(x => ({ label: x.label, on: () => switchTab(x.id) }))); }, { class: "tab" + (cur ? " active" : "") });
+      box.append(mb);
+    }
     $("#jumpbtn").title = t("pal.title") + " (Alt+Shift+J)";
     const sb = $("#setbtn"); sb.title = t("tab.settings"); sb.style.color = current === "settings" ? "#f87171" : "";
     fitTabs();
@@ -737,8 +757,10 @@
 
   function updateStatus() {
     const st = $("#status");
+    if (LIST_TABS.includes(current) && current !== "lib" && !busy && footerSel !== (selectedLoaded().length > 0) && !extraTabs.find(x => x.id === current)) { renderFooter(); return; }
+    const sc = root.querySelector("[data-selcount]"); if (sc) sc.textContent = t("n18.selN", { n: selectedLoaded().length });
     root.querySelectorAll("[data-needsel]").forEach(b => { b.disabled = busy || !selectedLoaded().length; });
-    root.querySelectorAll("[data-load]").forEach(b => { b.disabled = busy || (LIST_TABS.includes(current) && sources[current].done); });
+    root.querySelectorAll("[data-load]").forEach(b => { const d = LIST_TABS.includes(current) && sources[current].done; b.disabled = busy || d; b.style.display = d ? "none" : ""; }); // od 1.8: lista wczytuje się sama — przycisk znika, gdy wszystko jest
     if (!LIST_TABS.includes(current)) { if (!busy) st.textContent = "ChatKit Pro by JustPLGuy v" + CK.VERSION; return; }
     if (busy) return;
     const src = sources[current];
@@ -757,18 +779,95 @@
   }
 
   // ---------- akcje ----------
+  let footerSel = false;
+  // od 1.8: małe menu rozwijane (⋯ Więcej, zakładki)
+  function popMenu(anchor, items, up = false) {
+    root.querySelectorAll(".popmenu").forEach(m => m.remove());
+    const m = el("div", { class: "popmenu" });
+    for (const it of items) m.append(el("button", { class: "pmi", onclick: e => { e.stopPropagation(); m.remove(); it.on(); } }, it.label));
+    panel.appendChild(m);
+    const r = anchor.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    m.style.left = Math.max(6, Math.min(r.left - pr.left, pr.width - m.offsetWidth - 6)) + "px";
+    if (up) m.style.bottom = (pr.bottom - r.top + 4) + "px"; else m.style.top = (r.bottom - pr.top + 4) + "px";
+    setTimeout(() => { const off = ev => { if (!m.contains(ev.target)) { m.remove(); root.removeEventListener("click", off, true); } }; root.addEventListener("click", off, true); }, 0);
+  }
+  // od 1.8: eksport — wybór formatu w jednym oknie
+  async function exportDialog(ids) {
+    if (!ids.length) return setMsg(t("msg.noExport"));
+    const fmts = [["md", "Markdown"], ["obs", t("exp.obs")], ["html", "HTML"], ["pdf", t("exp.pdf")], ["zip-md", t("exp.zip", { f: "Markdown" })], ["zip-html", t("exp.zip", { f: "HTML" })], ["zip-json", t("exp.zip", { f: "JSON" })], ["pick", t("exp.pick")]];
+    let cur = ls.get("expfmt", "md");
+    const v = await modal("⬇ " + t("n18.expTitle", { n: ids.length }), () => el("div", { class: "fmtlist" },
+      ...fmts.map(([k, lbl]) => { const r = el("input", { type: "radio", name: "ckfmt", value: k, checked: k === cur, disabled: k === "pick" && ids.length !== 1, onchange: () => { cur = k; } }); return el("label", { class: "chk" + (k === "pick" && ids.length !== 1 ? " muted" : "") }, r, lbl); })),
+      [{ label: t("ui.cancel"), result: null }, { label: "⬇ " + t("ui.export"), cls: "primary", value: () => cur }]);
+    if (!v) return;
+    ls.set("expfmt", v);
+    return exportFlow(ids, v);
+  }
+  // od 1.8: kopia całości — wszystkie czaty (Markdown) + dane wtyczki (JSON) w jednym ZIP-ie
+  let bkStop = false;
+  async function fullBackupFlow() {
+    if (busy) return;
+    const n0 = Math.max(sources.chats.items.length, 1);
+    const withArch = el("input", { type: "checkbox" });
+    const ok = await modal("🗄 " + t("n18.bkTitle"), () => el("div", {},
+      el("p", {}, t("n18.bkHow", { n: n0, min: Math.max(1, Math.round(n0 * 0.75 / 60)) })),
+      el("label", { class: "chk" }, withArch, t("n18.bkArch")),
+      el("p", { class: "muted" }, t("n18.bkNote"))),
+      [{ label: t("ui.cancel"), result: null }, { label: "⬇ " + t("n18.bkStart"), cls: "primary", result: true }]);
+    if (!ok) return;
+    const arch = withArch.checked; bkStop = false;
+    const stopBtn = button("⏹ " + t("n18.bkStop"), () => { bkStop = true; }, { class: "danger" });
+    let res = null;
+    await safe(async () => {
+      $("#actions").append(stopBtn); stopBtn.disabled = false;
+      const lists = [["chats", sources.chats]].concat(arch ? [["archive", sources.archive]] : []);
+      for (const [, src] of lists) { if (!src.items.length && !(await src.restore())) await src.loadPage(); await src.loadEverything(n => { $("#status").textContent = t("ui.loadingN", { n }); }); }
+      const jobs = []; for (const [dir, src] of lists) for (const it of src.items) jobs.push({ dir, key: it.key, title: it.title });
+      const files = [], used = new Set(); let fail = 0, done = 0;
+      for (const j of jobs) {
+        if (bkStop) break;
+        try {
+          const conv = await CK.getConversation(j.key, { fresh: true });
+          const c = { id: j.key, title: conv.title || t("untitled"), create_time: conv.create_time, update_time: conv.update_time, msgs: CK.linearize(conv) };
+          const d = CK.toDate(c.update_time) || CK.toDate(c.create_time);
+          let name = j.dir + "/" + (d ? d.toISOString().slice(0, 10) + " " : "") + CK.safeName(c.title);
+          let nm = name, k = 2; while (used.has(nm)) nm = name + " (" + k++ + ")"; used.add(nm);
+          files.push({ name: nm + ".md", data: CK.chatToMarkdown(c), date: d || undefined });
+        } catch (e) { fail++; }
+        progress(++done, jobs.length, t("n18.bkProg"));
+        if (done < jobs.length) await CK.sleep(600);
+      }
+      if (bkStop) { res = { stopped: true }; return; }
+      const date = new Date().toISOString().slice(0, 10);
+      files.push({ name: "chatkit-pro-data.json", data: backupJson() }, { name: "README.txt", data: t("n18.bkReadme", { date }) });
+      CK.download(`chatkit-pro-full-backup-${date}.zip`, CK.zip(files), "application/zip");
+      res = { n: done - fail, fail };
+    });
+    stopBtn.remove();
+    if (!res) return;
+    setMsg(res.stopped ? t("n18.bkStopped") : t("n18.bkDone", { n: res.n, fail: res.fail ? t("msg.failPart", { n: res.fail }) : "" }));
+    renderFooter();
+  }
   function renderFooter() {
     const a = $("#actions"); a.replaceChildren();
     const tab = extraTabs.find(x => x.id === current);
     if (tab) { tab.footer && tab.footer(a, ui); return; }
     if (!LIST_TABS.includes(current)) return;
-    a.append(button("↻", () => quietRefresh(true), { title: t("ui.refreshTip") }),
-      button(t("ui.loadMore"), loadOne, { "data-load": 1 }), button(t("ui.loadAll"), loadAll, { "data-load": 1 }), el("span", { class: "sp" }));
-    const need = { "data-needsel": 1 };
+    const nsel = selectedLoaded().length;
+    footerSel = nsel > 0;
+    a.append(button("↻", () => quietRefresh(true), { title: t("ui.refreshTip") }));
+    if (!sources[current].done) a.append(button(t("ui.loadAll"), loadAll, { "data-load": 1, title: t("ui.loadMore") }));
     if (current === "chats" || current === "archive") {
+      if (!nsel) {
+        a.append(el("span", { class: "muted selhint" }, t("n18.selHint")), el("span", { class: "sp" }));
+        if (current === "chats") a.append(button("🗄 " + t("n18.bkBtn"), fullBackupFlow, { title: t("n18.bkTitle") }));
+        updateStatus(); return;
+      }
+      const need = { "data-needsel": 1 };
+      a.append(el("b", { class: "selcount", "data-selcount": 1 }, t("n18.selN", { n: nsel })), el("span", { class: "sp" }));
       a.append(button("★", () => toggleStars(selectedLoaded()), { ...need, title: t("ui.starSelected") }));
       if (current === "chats") {
-        const fsel = select([["", t("fold.moveTo")], ["__none", t("fold.removeFrom")], ...CK.folders.flat().map(f => [f.id, "  ".repeat(f.depth) + f.name]), ["__new", t("fold.newDots")]], "", async v => {
+        const fsel = select([["", t("fold.moveTo")], ["__none", t("fold.removeFrom")], ...CK.folders.flat().map(f => [f.id, "  ".repeat(f.depth) + f.name]), ["__new", t("fold.newDots")]], "", async v => {
           fsel.value = "";
           const keys = selectedLoaded(); if (!keys.length) return setMsg(t("msg.selectFirst"));
           let id = v;
@@ -777,17 +876,21 @@
           setMsg(id === "__none" ? t("fold.removed", { n: keys.length }) : t("fold.moved", { n: keys.length, name: CK.folders.get(id)?.name }));
         });
         a.append(fsel);
-      }
-      const efmt = select([["md", "Markdown"], ["obs", t("exp.obs")], ["html", "HTML"], ["pdf", t("exp.pdf")], ["zip-md", t("exp.zip", { f: "Markdown" })], ["zip-html", t("exp.zip", { f: "HTML" })], ["zip-json", t("exp.zip", { f: "JSON" })], ["pick", t("exp.pick")]], ls.get("expfmt", "md"), v => ls.set("expfmt", v));
-      a.append(efmt, button("⬇ " + t("ui.export"), () => exportFlow(selectedLoaded(), efmt.value), need));
-      a.append(button("✏ " + t("rn.btn"), () => renameFlow(selectedLoaded()), need));
-      a.append(button("📋 " + t("cl.btn"), () => copyLinks(selectedLoaded()), { ...need, title: t("cl.tip") }));
-      if (current === "chats") a.append(button("# " + t("tg.btn"), () => tagFlow(selectedLoaded()), { ...need, title: t("tg.btnTip") }));
-      if (current === "chats") a.append(button("📂 " + t("pj.btn"), () => projectFlow(selectedLoaded()), { ...need, title: t("pj.btnTip") }));
-      if (current === "chats") a.append(button(t("ui.archive"), () => chatBulk("archive"), need));
-      else a.append(button("↩ " + t("ui.restore"), () => chatBulk("unarchive"), need));
+        a.append(button(t("ui.archive"), () => chatBulk("archive"), need));
+      } else a.append(button("↩ " + t("ui.restore"), () => chatBulk("unarchive"), need));
       a.append(button(t("ui.delete"), () => chatBulk("delete"), { ...need, class: "danger" }));
+      const moreItems = () => [
+        { label: "⬇ " + t("ui.export") + "…", on: () => exportDialog(selectedLoaded()) },
+        { label: "✏ " + t("rn.btn"), on: () => renameFlow(selectedLoaded()) },
+        { label: "📋 " + t("cl.btn"), on: () => copyLinks(selectedLoaded()) },
+        ...(current === "chats" ? [{ label: "# " + t("tg.btn"), on: () => tagFlow(selectedLoaded()) }, { label: "📂 " + t("pj.btn"), on: () => projectFlow(selectedLoaded()) }] : []),
+        { label: "✕ " + t("ui.deselect"), on: () => { sel[current].clear(); saveSel(current); renderList(); } }
+      ];
+      const mb = button("⋯ " + t("n18.more"), e => { e.stopPropagation(); popMenu(mb, moreItems(), true); }, need);
+      a.append(mb);
     } else {
+      const need = { "data-needsel": 1 };
+      a.append(el("span", { class: "sp" }));
       const trash = sources.lib.cat === "trash"; // od 1.4.0: kosz Biblioteki — tylko podgląd (bez usuwania i przywracania)
       a.append(button(t("ui.diagnostics"), diag, { title: t("ui.diagTip") }));
       if (!trash) a.append(button(orphan.running ? "⏹ " + t("orph.stop") : "🔎 " + t("orph.btn"), orphanFlow, { title: t("orph.tip") }));
@@ -1339,6 +1442,7 @@
       el("p", {}, t("bak.last", { d: bak.lastBackup ? CK.fmtDate(bak.lastBackup, true) : t("bak.never") })),
       el("div", { class: "rowb" },
         button("⬇ " + t("set.exportData"), exportBackup),
+        button("🗄 " + t("n18.bkBtn"), () => { switchTab("chats"); fullBackupFlow(); }),
         button("⬆ " + t("set.importData"), () => fileIn.click()), fileIn),
       el("h3", {}, t("set.selections")),
       el("div", { class: "rowb" }, button(t("set.clearSel"), () => { LIST_TABS.forEach(k => { sel[k].clear(); saveSel(k); }); setMsg(t("msg.cleared")); })),
@@ -1376,9 +1480,16 @@
 
   async function welcome() {
     try {
-      const { welcomeSeen } = await chrome.storage.local.get("welcomeSeen");
-      if (welcomeSeen) return;
-      await chrome.storage.local.set({ welcomeSeen: Date.now() });
+      const { welcomeSeen, gui18Seen } = await chrome.storage.local.get(["welcomeSeen", "gui18Seen"]);
+      if (welcomeSeen) {
+        if (gui18Seen) return;
+        await chrome.storage.local.set({ gui18Seen: Date.now() });
+        const tip2 = (icon, html) => { const sp = el("span", {}, ...String(html).split(/(<b>.*?<\/b>)/).filter(Boolean).map(x => x.startsWith("<b>") ? el("b", {}, x.slice(3, -4)) : x)); return el("div", { style: "display:flex;gap:10px;margin:9px 0;align-items:flex-start" }, el("span", { style: "font-size:18px" }, icon), sp); };
+        await modal("✨ " + t("n18.newTitle"), () => el("div", {}, tip2("☑️", t("n18.new1")), tip2("📋", t("n18.new2")), tip2("⌨️", t("n18.new3"))),
+          [{ label: t("n18.newOk"), cls: "primary", result: true }]);
+        return;
+      }
+      await chrome.storage.local.set({ welcomeSeen: Date.now(), gui18Seen: Date.now() });
     } catch { return; }
     const tip = (icon, txt) => el("div", { style: "display:flex;gap:10px;margin:9px 0;align-items:flex-start" }, el("span", { style: "font-size:18px" }, icon), el("span", {}, txt));
     await modal("👋 " + t("wel.title"), () => el("div", {},
