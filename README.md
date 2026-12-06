@@ -92,12 +92,12 @@ Full guide: **[How it works](https://chatkit.justplguy.com/how-it-works/)** · h
 
 **Firefox 140+** → **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/?utm_source=github&utm_medium=readme)** — one click, automatic updates.
 
-For testing you can also load `ChatKit-Pro-Firefox-v1.8.0.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
+For testing you can also load `ChatKit-Pro-Firefox-v1.8.1.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
 
 <details>
 <summary><b>Manual install in Chrome (from GitHub)</b></summary>
 
-1. Download **`ChatKit-Pro-Chrome-v1.8.0.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
+1. Download **`ChatKit-Pro-Chrome-v1.8.1.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
    Updating? Unzip into **the same folder** as before — your data is tied to that folder.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. **Load unpacked** → choose the unzipped folder.
@@ -115,10 +115,10 @@ No servers, no analytics, no account. ChatKit Pro talks only to chatgpt.com with
 | Branch | What's inside |
 |---|---|
 | **`main`** *(you are here)* | this page, license, redirects from the old `justplguy.github.io/chatkit-pro` address |
-| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.8.0** |
-| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.8.0** |
+| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.8.1** |
+| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.8.1** |
 
-Downloads live in **[Releases](../../releases)** (`chrome-v1.8.0`, `firefox-v1.8.0`).
+Downloads live in **[Releases](../../releases)** (`chrome-v1.8.1`, `firefox-v1.8.1`).
 
 ## Support & contact
 
