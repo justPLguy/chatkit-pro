@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.8.1 — 2026-12-07
+### English
+- 📌 **Chats in pinned projects** — chats inside a pinned ChatGPT project were missing from the chat list, the full-text search index, bulk actions and the full backup, because ChatGPT leaves them out of its regular chat list. ChatKit Pro now also loads the chats of every project
+- 🦊 **Firefox: no more busy tab after indexing** — the full-text search index opened a new database connection for every operation and never closed it, which could keep a ChatGPT tab at 100% CPU. One shared connection is used now
+### Polski
+- 📌 **Czaty w przypiętych projektach** — czaty z przypiętego projektu ChatGPT nie pokazywały się na liście czatów, w indeksie wyszukiwania w treści, w akcjach hurtem i w pełnej kopii zapasowej, bo ChatGPT pomija je w swojej zwykłej liście czatów. ChatKit Pro dociąga teraz czaty z każdego projektu
+- 🦊 **Firefox: karta nie mieli już po indeksowaniu** — indeks wyszukiwania w treści otwierał nowe połączenie z bazą przy każdej operacji i nigdy go nie zamykał, przez co karta ChatGPT potrafiła zająć 100% procesora. Teraz używane jest jedno wspólne połączenie
+
 ## v1.8.0 — 2026-12-06
 ### English
 - ☑️ **Actions appear when you select** — the bar at the bottom of the Chats and Archive tabs stays clean until you select chats; then it shows “N selected”, ★, 📁 Move to…, Archive (Restore), Delete and ⋯ More (Export…, Rename, Links, Tags, Project, Deselect). Button names are unchanged

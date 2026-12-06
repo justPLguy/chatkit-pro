@@ -54,6 +54,7 @@ w.fetch = (url, opts = {}) => {
   if (url.match(/\/backend-api\/share\/(post\/)?[^/?]+$/) && opts.method === "DELETE") return res({});
   if (url.includes("/shared_textdocs")) return res({ items: [{ id: "t_doc1", title: "Wpis z Canvas", create_time: "2026-11-12T10:00:00Z" }] });
   if (url.includes("/shared_conversations")) return res({ items: [{ id: "sh1", title: "Udostępniony A", conversation_id: "c1", create_time: "2026-11-10T10:00:00Z" }, { id: "sh2", title: "Udostępniony B", conversation_id: "c2", create_time: "2026-11-11T10:00:00Z" }], total: 2 });
+  if (url.match(/\/backend-api\/gizmos\/g-p-[^/]+\/conversations/)) return res({ items: w.__projChat && url.includes("g-p-api1") && !url.includes("cursor=") ? [{ id: "pp1", title: "Czat z przypiętego projektu", update_time: "2026-01-01T10:00:00Z", create_time: "2026-01-01T10:00:00Z", gizmo_id: "g-p-api1" }] : [], cursor: null });
   if (url.includes("/gizmos/snorlax/sidebar")) return res({ items: [{ gizmo: { gizmo: { id: "g-p-api1", display: { name: "Projekt z API" } } }, conversations: { items: [] } }], cursor: null });
   if (url.includes("/backend-api/files/download/")) return res({ status: "success", download_url: "https://files.oaiusercontent.com/f?sig=1" });
   return res({}, 404);
@@ -178,6 +179,14 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   const unarch = calls.filter(c => c.method === "PATCH" && c.body && JSON.parse(c.body).is_archived === false);
   assert(unarch.length === 1, "przywrócenie z archiwum");
 
+  // 1.8.1: czaty z przypiętych projektów (nie ma ich w /conversations)
+  w.__projChat = true;
+  { const src = w.CK.sources.chats, before = src.items.length;
+    const n = await src.mergeProjects();
+    assert(n === 1 && src.items.some(i => i.key === "pp1" && i.gizmo === "g-p-api1") && src.items.length === before + 1, "1.8.1: dociąga czaty z przypiętego projektu");
+    assert(await src.mergeProjects() === 0, "1.8.1: bez duplikatów przy ponownym dociąganiu");
+    src.items = src.items.filter(i => i.key !== "pp1"); src.offset--; src.persist(); }
+  w.__projChat = false;
   // biblioteka
   $$("#tabs button")[2].click(); await sleep(400);
   assert($$("#list .item").length === 2, "biblioteka strona 1");

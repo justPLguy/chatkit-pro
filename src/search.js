@@ -4,13 +4,18 @@
   const CK = window.CK;
   const DB = "chatkit-pro", STORE = "chats";
 
+  // od 1.8.1: jedno wspólne połączenie z bazą (wcześniej nowe przy każdej operacji i nigdy nie zamykane — Firefox potrafił zająć 100% CPU)
+  let dbp = null;
   function open() {
-    return new Promise((res, rej) => {
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
       const r = indexedDB.open(DB, 1);
       r.onupgradeneeded = () => r.result.createObjectStore(STORE, { keyPath: "id" });
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
+      r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); dbp = null; }; db.onclose = () => { dbp = null; }; res(db); };
+      r.onerror = () => { dbp = null; rej(r.error); };
+      r.onblocked = () => { dbp = null; rej(new Error("IndexedDB blocked")); };
     });
+    return dbp;
   }
   async function tx(mode, fn) {
     const db = await open();
@@ -19,6 +24,7 @@
       const out = fn(t.objectStore(STORE));
       t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
       t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error || new Error("aborted"));
     });
   }
   const getAll = () => tx("readonly", s => s.getAll());
