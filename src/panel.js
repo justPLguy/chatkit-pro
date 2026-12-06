@@ -19,7 +19,7 @@
       // a w tle (spokojnie, jako zapytania „bg”) dociąga i sprawdza całą listę z ChatGPT
       gone: new Set(), syncing: false, syncedAt: 0, saveT: 0, noCache: false,
       // po przeniesieniu czatów między listami (archiwizacja/przywracanie) pamięć jest nieaktualna → wczytaj od nowa
-      reset() { this.items = []; this.offset = 0; this.done = false; this.total = null; this.syncedAt = 0; this.noCache = true; this.gen = (this.gen || 0) + 1; },
+      reset() { this.items = []; this.projDone = false; this.offset = 0; this.done = false; this.total = null; this.syncedAt = 0; this.noCache = true; this.gen = (this.gen || 0) + 1; },
       async cacheKey() { await CK.getToken(); return "ckp.list." + (archived ? "archive" : "chats") + "." + (CK.acct || "default"); },
       async restore() {
         try {
@@ -55,6 +55,7 @@
             if (!list.length || (total !== null && off >= total)) break;
             await sleep(800);
           }
+          if (!archived) all.push(...await this.fetchProjects(true)); // od 1.8.1: czaty z przypiętych projektów
           if (gen !== this.gen) return; // lista wyczyszczona w międzyczasie (np. przywrócenie z archiwum) — wynik nieaktualny
           const seen = new Set();
           const fresh = all.filter(c => !this.gone.has(c.key) && !seen.has(c.key) && seen.add(c.key));
@@ -78,6 +79,34 @@
         const list = (j.items || []).map(c => ({ key: c.id, title: c.title || t("untitled"), date: c.update_time, created: c.create_time, gizmo: c.gizmo_id || null }));
         return { list, total: typeof j.total === "number" ? j.total : null };
       },
+      // od 1.8.1: ChatGPT nie zwraca w /conversations czatów z PRZYPIĘTYCH projektów — dociągamy je z każdego projektu osobno
+      async fetchProjects(bg = false) {
+        const out = [];
+        try {
+          const projects = CK.projects ? await CK.projects.list() : [];
+          for (const p of projects) {
+            let cursor = null;
+            for (let guard = 0; guard < 100; guard++) {
+              const r = await CK.withRetry(() => CK.api(`/gizmos/${encodeURIComponent(p.id)}/conversations?limit=50&owned_only=false${cursor !== null ? "&cursor=" + encodeURIComponent(cursor) : ""}`, { bg }), { bg });
+              if (!r.ok) break;
+              const j = await r.json();
+              const items = (j.items || []).filter(c => c && c.id && !c.is_archived);
+              items.forEach(c => out.push({ key: c.id, title: c.title || t("untitled"), date: c.update_time, created: c.create_time, gizmo: c.gizmo_id || p.id }));
+              if (!items.length || j.cursor === null || j.cursor === undefined || j.cursor === cursor) break;
+              cursor = j.cursor; await sleep(300);
+            }
+            await sleep(250);
+          }
+        } catch (e) { console.debug("[ChatKit Pro] czaty projektów:", e.message); }
+        return out;
+      },
+      async mergeProjects() {
+        if (archived) return 0;
+        const known = new Set(this.items.map(i => i.key)); let n = 0;
+        for (const c of await this.fetchProjects()) if (!known.has(c.key) && !this.gone.has(c.key)) { known.add(c.key); this.items.push(c); n++; }
+        if (n) { this.offset += n; this.total = this.done ? this.items.length : this.total; this.persist(); if (CK.autoFolders) CK.autoFolders.apply(this.items).catch(() => {}); }
+        return n;
+      },
       async loadPage() {
         const { list, total } = await this.fetchPage(this.offset);
         const known = new Set(this.items.map(i => i.key));
@@ -86,7 +115,7 @@
         this.offset += list.length;
         const tt = total !== null && total >= this.items.length ? total : null; // od 1.8: zaniżone „total” z ChatGPT ignorujemy
         this.total = tt;
-        if (!list.length || (tt !== null && this.offset >= tt)) this.done = true;
+        if (!list.length || (tt !== null && this.offset >= tt)) { this.done = true; if (!this.projDone) { this.projDone = true; await this.mergeProjects(); } }
         this.persist();
         return list.length;
       },
