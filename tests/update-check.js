@@ -14,8 +14,8 @@ const ctx = {
   console, URL, setTimeout,
   fetch: async url => { fetchCalls++; return { ok: true, status: 200, json: async () => releases }; },
   chrome: {
-    runtime: { getManifest: () => ({ version: ctx.__ver || "1.0.0" }), id: "ckp-self", onInstalled: ev("installed"), onStartup: ev("startup"), onMessage: { addListener: fn => { (listeners.msg = listeners.msg || []).push(fn); } }, lastError: null },
-    i18n: { getMessage: k => ({ actionOn: "ON", actionOff: "OFF" })[k] || "" },
+    runtime: { getManifest: () => ({ version: ctx.__ver || "1.0.0" }), id: "ckp-self", onInstalled: ev("installed"), onStartup: ev("startup"), onMessage: { addListener: fn => { (listeners.msg = listeners.msg || []).push(fn); } }, lastError: null, setUninstallURL: async u => { (ctx.__bye = ctx.__bye || []).push(u); } },
+    i18n: { getMessage: k => ({ actionOn: "ON", actionOff: "OFF" })[k] || "", getUILanguage: () => ctx.__ui || "en-US" },
     action: { onClicked: ev("clicked"), setIcon: async o => { badge.icon = o.path[16]; }, setBadgeText: async o => { badge.text = o.text; }, setBadgeBackgroundColor: async () => {}, setTitle: async o => { badge.title = o.title; } },
     alarms: { create: (n, o) => { store.__alarm = o.periodInMinutes; }, onAlarm: ev("alarm") },
     storage: { local: { get: async k => ({ [k]: store[k] }), set: async o => Object.assign(store, JSON.parse(JSON.stringify(o))) }, onChanged: ev("changed") },
@@ -31,8 +31,19 @@ const ask = force => new Promise(res => { const r = listeners.msg.map(fn => fn({
   listeners.installed();
   await new Promise(r => setTimeout(r, 50));
   assert(store.__alarm === 1440, "alarm co 24 h");
+  // 1.8.2: strona pożegnalna ustawiona od startu (język + wersja, nic więcej)
+  assert((ctx.__bye || []).slice(-1)[0] === "https://chatkit.justplguy.com/goodbye/?lang=en&v=1.0.0", "odinstalowanie: adres strony pożegnalnej: " + (ctx.__bye || []).slice(-1)[0]);
+  ctx.__ui = "pl-PL";
   listeners.installed({ reason: "install" }); await new Promise(r => setTimeout(r, 50));
-  assert(!ctx.__tabOpened && !store.openPanelAt, "pierwsza instalacja: NIE otwiera żadnej karty");
+  assert(ctx.__tabs && ctx.__tabs.length === 1 && ctx.__tabs[0] === "https://chatkit.justplguy.com/welcome/?lang=pl" && !store.openPanelAt,
+    "pierwsza instalacja: otwiera raz stronę powitalną w języku przeglądarki: " + (ctx.__tabs || [])[0]);
+  assert(ctx.__bye.slice(-1)[0] === "https://chatkit.justplguy.com/goodbye/?lang=pl&v=1.0.0", "pożegnanie w języku przeglądarki: " + ctx.__bye.slice(-1)[0]);
+  store.settings = { lang: "zh-TW" }; ctx.__tabs = []; ctx.__tabOpened = false;
+  listeners.installed({ reason: "install" }); await new Promise(r => setTimeout(r, 50));
+  assert(ctx.__tabs[0] === "https://chatkit.justplguy.com/welcome/?lang=zh-TW" && ctx.__bye.slice(-1)[0].includes("lang=zh-TW"), "powitanie i pożegnanie: język z ustawień wtyczki ma pierwszeństwo");
+  listeners.installed({ reason: "chrome_update" }); listeners.installed({ reason: "shared_module_update" }); await new Promise(r => setTimeout(r, 50));
+  assert(ctx.__tabs.length === 1, "aktualizacja przeglądarki: nic nie otwiera");
+  ctx.__ui = "en-US"; delete store.settings; ctx.__tabs = []; ctx.__tabOpened = false;
   // „Co nowego” po aktualizacji: przy każdej wyższej wersji (od 1.6.0 także X.Y.Z), w języku wtyczki, z możliwością wyłączenia
   const tabsNow = () => (ctx.__tabs || []).length;
   store.settings = { lang: "pt-BR" };
