@@ -3,10 +3,10 @@
 <h1 align="center">ChatKit Pro by JustPLGuy — Chrome</h1>
 
 <p align="center">
-<b>v1.8.2</b> · Chrome / Edge / Brave / Opera · MIT<br>
+<b>v1.9.0</b> · Chrome / Edge / Brave / Opera · MIT<br>
 <a href="https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh"><b>🛒 Add to Chrome (Chrome Web Store)</b></a> · <a href="https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/">🦊 Firefox version</a><br>
 Free, open-source power tools for ChatGPT.<br>
-<sub>✨ New in 1.8: <b>a tidier panel</b> · <b>rule templates</b> · <b>full backup</b></sub><br>
+<sub>✨ New in 1.9: <b>separate data per ChatGPT account</b> · <b>sound when an answer is done</b> · <b>collapse long answers</b> · <b>continue in a new chat</b></sub><br>
 <a href="#-english">🇬🇧 English</a> · <a href="#-polski">🇵🇱 Polski</a>
 </p>
 
@@ -22,7 +22,7 @@ Free, open-source power tools for ChatGPT.<br>
 **Recommended:** [**Add to Chrome — Chrome Web Store**](https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh) — one click, automatic updates. Works in Chrome, Edge, Brave and Opera. Using Firefox? → [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/).
 
 **Manual install from GitHub (2 minutes):**
-1. Download **`ChatKit-Pro-Chrome-v1.8.2.zip`** from **[Releases](../../releases)** (not “Code → Download ZIP”) and unzip it.
+1. Download **`ChatKit-Pro-Chrome-v1.9.0.zip`** from **[Releases](../../releases)** (not “Code → Download ZIP”) and unzip it.
 2. Open `chrome://extensions` and switch on **Developer mode** (top-right).
 3. Click **Load unpacked** and pick the unzipped folder (the one that contains `manifest.json`).
 4. Pin the extension: 🧩 → 📌 next to **ChatKit Pro by JustPLGuy**.
@@ -39,14 +39,14 @@ Free, open-source power tools for ChatGPT.<br>
 | **Archive** | browse, restore or delete archived chats |
 | **Library** | images **and** other files (PDF, documents, spreadsheets, video, audio, archives, code) with a file-type filter; find files from deleted chats; read-only trash preview; open the chat a file came from; bulk delete & download, thumbnail grid, size sort, AI / uploaded / project filters, size counter |
 | **Quick jump** | `Alt+Shift+J`: jump to any chat, folder, tag or prompt by typing a few letters |
-| **Folders, tags & stars** | **auto-folders** — rules that sort chats into a folder by words in the title or by the custom GPT they come from, new chats included *(1.7)*; tags on chats (filter, `#tag` search), nested colored folders, drag & drop, marks in the ChatGPT sidebar, export a whole folder |
+| **Folders, tags & stars** | **separate for each ChatGPT account** — two accounts in one browser no longer share folders, tags, stars, notes and rules; counts include only chats on your list *(1.9)*; **auto-folders** — rules that sort chats into a folder by words in the title or by the custom GPT they come from, new chats included *(1.7)*; tags on chats (filter, `#tag` search), nested colored folders, drag & drop, marks in the ChatGPT sidebar, export a whole folder |
 | **Export** | ⋯ More → Export…: pick the format in one window *(1.8)*; Markdown, HTML, PDF — with per-message timestamps; ZIP with one file per chat (Markdown / HTML / JSON); Markdown + YAML for Obsidian / Notion; only the messages you pick |
-| **In the chat** | **insert an earlier chat as context** — the whole chat or only your messages, with ⤵ in the chat list or `Shift+Enter` in quick jump *(1.7)*; message queue (keep typing while ChatGPT answers — sent automatically when it's done), highlights in 4 colors with annotations, notepad available in every chat, timestamps above messages, minimap (outline + search), bookmarks, notes on excerpts, chat stats (messages, words, characters, ~tokens), “Save” button on code blocks, download all code from a chat, counter above the message box (characters, words, ~tokens), follows long answers while ChatGPT writes (scroll up = pause) |
+| **In the chat** | **sound when an answer is finished**, **collapse long answers**, **conversation length (~tokens) + Continue in a new chat**, optional Enter = new line (Ctrl+Enter sends) and ↑ / ↓ prompt history *(1.9)*; **insert an earlier chat as context** — the whole chat or only your messages, with ⤵ in the chat list or `Shift+Enter` in quick jump *(1.7)*; message queue (keep typing while ChatGPT answers — sent automatically when it's done), highlights in 4 colors with annotations, notepad available in every chat, timestamps above messages, minimap (outline + search), bookmarks, notes on excerpts, chat stats (messages, words, characters, ~tokens), “Save” button on code blocks, download all code from a chat, counter above the message box (characters, words, ~tokens), follows long answers while ChatGPT writes (scroll up = pause) |
 | **Prompts** | prompt chains (several prompts sent one after another), history of sent messages, library with `{{variables}}`, categories, #tags, ⭐ favorites on top, drag-and-drop order, import/export, starter pack, quick insert |
 | **Search** | full-text search across all chats (local index) |
 | **Cleanup** | rules with preview and “Run”: archive or delete old chats, delete old Library files, **sort chats into a folder** (automatically for new chats) *(1.7)*; **rule templates** — Gifts, Work, Code, Study, archive old chats, delete old AI images, added in one click *(1.8)*; every kind of rule explained in the tab; shared links manager (see and delete public links) |
 | **Statistics** | chats, files, Library size, chats per month, largest files |
-| **Backup** | **full backup** — one ZIP with every chat as Markdown (archived chats optional) plus all extension data as JSON *(1.8)*; export / import all extension data as JSON, reminder every week (configurable) |
+| **Backup** | import asks: **Merge or Replace** *(1.9)*; **full backup** — one ZIP with every chat as Markdown (archived chats optional) plus all extension data as JSON *(1.8)*; export / import all extension data as JSON, reminder every week (configurable) |
 | **Look** | 6 panel themes, chat width and font size sliders, classic gray dark mode, 20 languages (EN, PL, FR, DE, ES, PT-BR, IT, NL, CS, UK, TR, JA, ZH-CN, KO, ID, VI, RU, HI, TH, ZH-TW) |
 
 ### Shortcuts
@@ -61,6 +61,8 @@ Free, open-source power tools for ChatGPT.<br>
 | `Enter` while ChatGPT answers · `Ctrl+Shift+Enter` | add the message to the queue |
 | `Alt+Shift+Q` | run a prompt chain |
 | `Alt+Shift+N` | notepad |
+| `Ctrl+Enter` / `⌘+Enter` *(option)* | send, when “Enter adds a new line” is on |
+| `↑` / `↓` in an empty message box *(option)* | previous / next prompt from history |
 | `Shift` + click | select a range |
 | `Esc` | close |
 
@@ -137,7 +139,7 @@ Bug reports, ideas, questions: **[GitHub Issues](../../issues)** or **[contact@j
 **Polecane:** [**Dodaj do Chrome — Chrome Web Store**](https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh) — jedno kliknięcie, aktualizacje automatyczne. Działa w Chrome, Edge, Brave i Operze. Masz Firefoksa? → [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/).
 
 **Instalacja ręczna z GitHuba (2 minuty):**
-1. Pobierz **`ChatKit-Pro-Chrome-v1.8.2.zip`** z **[Releases](../../releases)** (nie „Code → Download ZIP”) i rozpakuj.
+1. Pobierz **`ChatKit-Pro-Chrome-v1.9.0.zip`** z **[Releases](../../releases)** (nie „Code → Download ZIP”) i rozpakuj.
 2. Otwórz `chrome://extensions` i włącz **Tryb dewelopera** (prawy górny róg).
 3. Kliknij **Załaduj rozpakowane** i wskaż rozpakowany folder (ten z plikiem `manifest.json`).
 4. Przypnij wtyczkę: 🧩 → 📌 przy **ChatKit Pro by JustPLGuy**.
@@ -154,14 +156,14 @@ Bug reports, ideas, questions: **[GitHub Issues](../../issues)** or **[contact@j
 | **Archiwum** | przeglądanie, przywracanie i usuwanie zarchiwizowanych czatów |
 | **Biblioteka** | obrazy **i** inne pliki (PDF, dokumenty, arkusze, wideo, audio, archiwa, kod) z filtrem typu; wyszukiwanie plików z usuniętych czatów; podgląd kosza; przejście do czatu, z którego pochodzi plik; masowe usuwanie i pobieranie, siatka miniatur, sortowanie po rozmiarze, filtry AI / wgrane / projekty, licznik miejsca |
 | **Szybki skok** | `Alt+Shift+J`: przejście do dowolnego czatu, folderu, tagu albo promptu po kilku literach |
-| **Foldery, tagi i gwiazdki** | **auto-foldery** — reguły, które przenoszą czaty do folderu według słów w tytule albo własnego GPT, z którego pochodzą, także nowe czaty *(1.7)*; tagi na czatach (filtr, `#tag` w wyszukiwarce), zagnieżdżone foldery, kolorowe, przeciąganie, oznaczenia w pasku bocznym ChatGPT, eksport folderu |
+| **Foldery, tagi i gwiazdki** | **osobno dla każdego konta ChatGPT** — dwa konta w jednej przeglądarce nie mają już wspólnych folderów, tagów, gwiazdek, notatek i reguł; liczniki liczą tylko czaty z listy *(1.9)*; **auto-foldery** — reguły, które przenoszą czaty do folderu według słów w tytule albo własnego GPT, z którego pochodzą, także nowe czaty *(1.7)*; tagi na czatach (filtr, `#tag` w wyszukiwarce), zagnieżdżone foldery, kolorowe, przeciąganie, oznaczenia w pasku bocznym ChatGPT, eksport folderu |
 | **Eksport** | ⋯ Więcej → Eksport…: format wybierasz w jednym oknie *(1.8)*; Markdown, HTML, PDF — z godziną każdej wiadomości; ZIP z osobnym plikiem dla każdego czatu (Markdown / HTML / JSON); Markdown + YAML dla Obsidiana / Notion; tylko wybrane wiadomości |
-| **W czacie** | **wcześniejszy czat jako kontekst** — cały czat albo tylko Twoje wiadomości, przez ⤵ na liście czatów albo `Shift+Enter` w szybkim skoku *(1.7)*; kolejka wiadomości (pisz dalej, kiedy ChatGPT odpowiada — wyśle się sama po odpowiedzi), zakreślenia w 4 kolorach z adnotacjami, notatnik dostępny w każdym czacie, znaczniki czasu, minimapa (spis treści + wyszukiwanie), zakładki, notatki do fragmentów, liczniki czatu (wiadomości, słowa, znaki, ~tokeny), przycisk „Zapisz” przy blokach kodu, pobieranie całego kodu z czatu, licznik nad polem wiadomości (znaki, słowa, ~tokeny), przewijanie za długą odpowiedzią, gdy ChatGPT pisze (przewiń w górę = pauza) |
+| **W czacie** | **dźwięk po zakończeniu odpowiedzi**, **zwijanie długich odpowiedzi**, **długość rozmowy (~tokeny) + Kontynuuj w nowym czacie**, opcjonalnie Enter = nowa linia (Ctrl+Enter wysyła) i ↑ / ↓ historia promptów *(1.9)*; **wcześniejszy czat jako kontekst** — cały czat albo tylko Twoje wiadomości, przez ⤵ na liście czatów albo `Shift+Enter` w szybkim skoku *(1.7)*; kolejka wiadomości (pisz dalej, kiedy ChatGPT odpowiada — wyśle się sama po odpowiedzi), zakreślenia w 4 kolorach z adnotacjami, notatnik dostępny w każdym czacie, znaczniki czasu, minimapa (spis treści + wyszukiwanie), zakładki, notatki do fragmentów, liczniki czatu (wiadomości, słowa, znaki, ~tokeny), przycisk „Zapisz” przy blokach kodu, pobieranie całego kodu z czatu, licznik nad polem wiadomości (znaki, słowa, ~tokeny), przewijanie za długą odpowiedzią, gdy ChatGPT pisze (przewiń w górę = pauza) |
 | **Prompty** | łańcuchy promptów (kilka promptów wysyłanych po kolei), historia wysłanych wiadomości, biblioteka ze zmiennymi `{{...}}`, kategorie, #tagi, ⭐ ulubione na górze, kolejność przeciąganiem, import/eksport, pakiet startowy, szybkie wstawianie |
 | **Wyszukiwanie** | w treści wszystkich czatów (lokalny indeks) |
 | **Sprzątanie** | **szablony reguł** — Prezenty, Praca, Kod, Nauka, archiwizacja starych czatów, usuwanie starych obrazów AI, dodawane jednym kliknięciem *(1.8)*; reguły z podglądem i „Uruchom”: archiwizacja lub usuwanie starych czatów, usuwanie starych plików z Biblioteki, **przenoszenie czatów do folderu** (dla nowych czatów automatycznie) *(1.7)*; każdy rodzaj reguły wyjaśniony w zakładce; menedżer udostępnionych linków (podgląd i usuwanie publicznych linków) |
 | **Statystyki** | czaty, pliki, rozmiar Biblioteki, czaty wg miesięcy, największe pliki |
-| **Kopia zapasowa** | **pełna kopia zapasowa** — jeden ZIP ze wszystkimi czatami w Markdown (archiwum opcjonalnie) i wszystkimi danymi wtyczki w JSON *(1.8)*; eksport / import wszystkich danych wtyczki (JSON), przypomnienie co tydzień (do ustawienia) |
+| **Kopia zapasowa** | import pyta: **Dołącz albo Zastąp** *(1.9)*; **pełna kopia zapasowa** — jeden ZIP ze wszystkimi czatami w Markdown (archiwum opcjonalnie) i wszystkimi danymi wtyczki w JSON *(1.8)*; eksport / import wszystkich danych wtyczki (JSON), przypomnienie co tydzień (do ustawienia) |
 | **Wygląd** | 6 motywów panelu, suwaki szerokości czatu i rozmiaru czcionki, klasyczny szary tryb ciemny, 20 języków (PL, EN, FR, DE, ES, PT-BR, IT, NL, CS, UK, TR, JA, ZH-CN, KO, ID, VI, RU, HI, TH, ZH-TW) |
 
 ### Skróty
@@ -176,6 +178,8 @@ Bug reports, ideas, questions: **[GitHub Issues](../../issues)** or **[contact@j
 | `Enter`, gdy ChatGPT odpowiada · `Ctrl+Shift+Enter` | wiadomość do kolejki |
 | `Alt+Shift+Q` | uruchom łańcuch promptów |
 | `Alt+Shift+N` | notatnik |
+| `Ctrl+Enter` / `⌘+Enter` *(opcja)* | wyślij, gdy włączone „Enter dodaje nową linię” |
+| `↑` / `↓` w pustym polu wiadomości *(opcja)* | poprzedni / następny prompt z historii |
 | `Shift` + klik | zaznacz zakres |
 | `Esc` | zamknij |
 

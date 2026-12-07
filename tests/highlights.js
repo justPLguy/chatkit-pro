@@ -18,6 +18,8 @@ const w = dom.window, d = w.document;
 w.Highlight = class { constructor(...r) { this.ranges = r; } };
 w.CSS = { highlights: new Map() };
 const storage = { welcomeSeen: 1 };
+// od 1.9.0 dane czatów są per konto: S.x = storage["a.<konto>.x"]
+const S = new Proxy({}, { get: (_, k) => storage[(w.CK && w.CK.store && w.CK.store.k(k)) || k] });
 w.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
 w.chrome = {
   runtime: { getManifest: () => ({ version: "1.6.0" }), sendMessage: async () => ({ ok: true }), onMessage: { addListener() {} } },
@@ -43,7 +45,7 @@ const txt = id => d.getElementById(id);
   const h = await HL().fromSelection("green");
   assert(h && h.q === "kotmaAlę" && h.color === "green" && h.msg === "m2" && h.conv === CID && h.convTitle === "Mój czat", "zakreślenie zapisane (tekst bez spacji, kolor, wiadomość, czat, tytuł)");
   assert(h.pre.endsWith("pogrubieniemi") && h.suf === ".", "zapisane otoczenie przed/po (rozróżnia powtórzenia)");
-  assert(storage.highlights && storage.highlights.length === 1 && d.getSelection().isCollapsed, "zapis w chrome.storage, zaznaczenie zdjęte");
+  assert(S.highlights && S.highlights.length === 1 && d.getSelection().isCollapsed, "zapis w chrome.storage, zaznaczenie zdjęte");
   let r = reg("ckp-hl-green") && reg("ckp-hl-green").ranges[0];
   assert(r && r.toString() === "kot ma Alę" && txt("p2").contains(r.startContainer), "malowane w akapicie 2, nie w pierwszym wystąpieniu");
   assert(!txt("p1").innerHTML.includes("<") && txt("p2").innerHTML === P2, "drzewo DOM ChatGPT nietknięte (bez <mark>)");
@@ -59,7 +61,7 @@ const txt = id => d.getElementById(id);
   assert(r.toString() === "kot ma Alę" && r.startContainer.isConnected && txt("p2").contains(r.startContainer), "po przerysowaniu: zakreślenie wraca na nowe węzły");
   // 4) adnotacja → podkreślenie, trafienie kliknięciem, dymek
   await HL().update(h.id, { note: "ważne!" });
-  assert(reg("ckp-hl-note") && reg("ckp-hl-note").ranges.length === 1 && storage.highlights.find(x => x.id === h.id).note === "ważne!", "adnotacja zapisana i oznaczona (podkreślenie)");
+  assert(reg("ckp-hl-note") && reg("ckp-hl-note").ranges.length === 1 && S.highlights.find(x => x.id === h.id).note === "ważne!", "adnotacja zapisana i oznaczona (podkreślenie)");
   r = reg("ckp-hl-green").ranges[0];
   assert(HL().hitAt(r.startContainer, r.startOffset + 2)?.id === h.id && !HL().hitAt(txt("p1").firstChild, 1), "kliknięcie w zakreślenie trafia we właściwe");
   HL().openPop(HL().get(h.id), 100, 100);
@@ -69,7 +71,7 @@ const txt = id => d.getElementById(id);
   assert(HL().get(h.id).color === "pink" && reg("ckp-hl-pink"), "zmiana koloru z dymka");
   // 5) zaznaczenie przez dwie wiadomości → odmowa
   select(d.querySelector('[data-message-id="m1"] p').firstChild, 0, txt("p1").firstChild, 3);
-  assert((await HL().fromSelection("yellow")) === null && storage.highlights.length === 2, "zaznaczenie przez dwie wiadomości: nic nie zapisuje");
+  assert((await HL().fromSelection("yellow")) === null && S.highlights.length === 2, "zaznaczenie przez dwie wiadomości: nic nie zapisuje");
   // 6) zmieniony tekst → zakreślenie się nie maluje (nie zgaduje)
   txt("p2").innerHTML = "Zupełnie inna treść."; HL().apply();
   assert(!reg("ckp-hl-pink") && !reg("ckp-hl-blue"), "tekst się zmienił → nie maluje w złym miejscu");
@@ -82,12 +84,12 @@ const txt = id => d.getElementById(id);
   sel.value = "hl"; sel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
   assert(pr.textContent.includes("„z pogrubieniem i”") && pr.textContent.includes("ważne!"), "menedżer: cytaty i adnotacje");
   // 8) eksport/import JSON z zakreśleniami
-  const exp = { app: "ChatKit Pro", type: "notes", highlights: [...storage.highlights, { id: "hlX", conv: CID, msg: "m2", q: "Alamakota", pre: "", suf: ".", text: "Ala ma kota", color: "yellow", note: "", added: 9 }] };
+  const exp = { app: "ChatKit Pro", type: "notes", highlights: [...S.highlights, { id: "hlX", conv: CID, msg: "m2", q: "Alamakota", pre: "", suf: ".", text: "Ala ma kota", color: "yellow", note: "", added: 9 }] };
   const n = await CK.notes.importJson({ text: async () => JSON.stringify(exp) }); await sleep(150); // malowanie po zmianie danych (applySoon)
-  assert(n === 1 && storage.highlights.length === 3 && reg("ckp-hl-yellow") && reg("ckp-hl-yellow").ranges[0].toString() === "Ala ma kota", "import: nowe zakreślenie dopisane i namalowane, bez duplikatów");
+  assert(n === 1 && S.highlights.length === 3 && reg("ckp-hl-yellow") && reg("ckp-hl-yellow").ranges[0].toString() === "Ala ma kota", "import: nowe zakreślenie dopisane i namalowane, bez duplikatów");
   // 9) usunięcie i wyłączenie w ustawieniach
   await HL().remove("hlX");
-  assert(!reg("ckp-hl-yellow") && storage.highlights.length === 2, "usunięcie zdejmuje kolor");
+  assert(!reg("ckp-hl-yellow") && S.highlights.length === 2, "usunięcie zdejmuje kolor");
   CK.store.data.settings.highlights = false; await CK.store.save("settings"); HL().apply();
   assert(![...w.CSS.highlights.keys()].length, "wyłączone w ustawieniach: nic nie maluje");
   console.log(fails ? "HIGHLIGHTS: FAIL" : "HIGHLIGHTS: OK");
