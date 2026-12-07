@@ -11,6 +11,8 @@ const dom = new JSDOM(`<!DOCTYPE html><html lang="pl-PL"><body><nav></nav><main>
   { url: "https://chatgpt.com/c/" + CID, runScripts: "outside-only", pretendToBeVisual: true });
 const w = dom.window, d = w.document;
 const storage = { welcomeSeen: 1, notes: [{ id: "n1", conv: CID, convTitle: "Czat A", msg: "m1", quote: "cytat", text: "stara treść", added: 1 }], chatNotes: { [CID]: "notatka czatu" } };
+// od 1.9.0 dane czatów są per konto: S.x = storage["a.<konto>.x"]
+const S = new Proxy({}, { get: (_, k) => storage[(w.CK && w.CK.store && w.CK.store.k(k)) || k] });
 w.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
 w.chrome = {
   runtime: { getManifest: () => ({ version: "1.6.0" }), sendMessage: async () => ({ ok: true }), onMessage: { addListener() {} } },
@@ -50,9 +52,9 @@ const file = obj => ({ text: async () => JSON.stringify(obj) });
   CK.notes.toggleNotepad(false);
   // 4) edycja notatek
   await CK.notes.updateNote("n1", "nowa treść");
-  assert(storage.notes[0].text === "nowa treść" && storage.notes[0].edited, "edycja notatki do fragmentu");
+  assert(S.notes[0].text === "nowa treść" && S.notes[0].edited, "edycja notatki do fragmentu");
   await CK.notes.setChatNote(CID, "");
-  assert(!(CID in storage.chatNotes), "pusta notatka czatu = usunięta");
+  assert(!(CID in S.chatNotes), "pusta notatka czatu = usunięta");
   // 5) eksport / import JSON (scalanie, nic nie znika)
   CK.notes.exportJson();
   assert(downloads.some(x => x.name && /chatkit-notes-.*\.json$/.test(x.name)), "eksport notatek do JSON");
@@ -60,7 +62,7 @@ const file = obj => ({ text: async () => JSON.stringify(obj) });
     notes: [{ id: "n1", conv: CID, quote: "cytat", text: "nowa treść" }, { id: "n9", conv: CID, quote: "inny", text: "z importu", added: 5 }],
     chatNotes: { [CID]: "czat z importu", "c-2": "drugi czat" }, bookmarks: { "c-2:m": { conv: "c-2", msg: "m", snippet: "zakładka" } } };
   const n = await CK.notes.importJson(file(imp));
-  assert(n === 5 && storage.notes.length === 2 && storage.chatNotes["c-2"] === "drugi czat" && storage.bookmarks["c-2:m"], "import: dopisuje notatki, notatki czatów i zakładki (" + n + ")");
+  assert(n === 5 && S.notes.length === 2 && S.chatNotes["c-2"] === "drugi czat" && S.bookmarks["c-2:m"], "import: dopisuje notatki, notatki czatów i zakładki (" + n + ")");
   assert(storage.globalNote === "Z innej karty\n\n---\nImportowany notatnik", "import: notatnik dopisany pod istniejącą treścią");
   assert((await CK.notes.importJson(file(imp))) === 0, "drugi import tego samego = nic nowego");
   // 6) zakładka w panelu: widok „Notatnik” + edycja na miejscu

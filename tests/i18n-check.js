@@ -10,6 +10,7 @@ vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-16.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-17.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-17f.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-18.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(SRC, "i18n-19.js"), "utf8"), ctx);
 const DICT = ctx.window.CK.I18N;
 const used = new Set();
 for (const f of fs.readdirSync(SRC)) {

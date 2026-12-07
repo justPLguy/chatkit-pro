@@ -60,6 +60,8 @@ w.fetch = (url, opts = {}) => {
   return res({}, 404);
 };
 const storage = {};
+// od 1.9.0 dane czatów są per konto: S.x = storage["a.<konto>.x"]
+const S = new Proxy({}, { get: (_, k) => storage[(w.CK && w.CK.store && w.CK.store.k(k)) || k] });
 w.chrome = {
   runtime: { getManifest: () => ({ version: "1.0.0" }), sendMessage: async m => { w.__sent.push(m); return { ok: true }; }, onMessage: { addListener: fn => { w.__onMsg = fn; } } },
   storage: { local: {
@@ -141,12 +143,12 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
 
   // gwiazdka
   btn("★").click(); await sleep(100);
-  assert(Object.keys(storage.stars || {}).length === 3, "gwiazdki zapisane");
+  assert(Object.keys(S.stars || {}).length === 3, "gwiazdki zapisane");
 
   // folder: nowy przez select
   const fsel = $$("#actions select")[0];
   fsel.value = "__new"; fsel.dispatchEvent(new w.Event("change")); await sleep(200);
-  assert(storage.folders?.length === 1 && Object.keys(storage.chatFolder).length === 3, "folder utworzony i czaty przypisane");
+  assert(S.folders?.length === 1 && Object.keys(S.chatFolder).length === 3, "folder utworzony i czaty przypisane");
   assert($$("#folders .frow").length === 3, "folder w pasku folderów");
   assert($$("#list .tag").length === 3, "tag folderu przy czatach");
 
@@ -488,7 +490,7 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
     w.CK.ui.filters.chats.tag = ""; w.CK.ui.filters.chats.q = "#pomy"; w.CK.ui.rerender(); await sleep(50);
     assert($$("#list .item").length === 1, "tagi: „#tag” w wyszukiwarce");
     w.CK.ui.filters.chats.q = ""; w.CK.ui.rerender();
-    assert(storage.chatTags && storage.chatTags.c3.length === 3 && !storage.chatTags.c2, "tagi: zapisane w chrome.storage");
+    assert(S.chatTags && S.chatTags.c3.length === 3 && !S.chatTags.c2, "tagi: zapisane w chrome.storage");
   }
   // 1.3.0: szybki skok
   {

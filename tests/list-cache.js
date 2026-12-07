@@ -53,7 +53,7 @@ const convCalls = w => w.__calls.filter(c => c.url.includes("/backend-api/conver
   await sleep(1200);
   const key = Object.keys(storage).find(k => k.startsWith("ckp.list.chats."));
   assert(key && storage[key].i.length === 250 && storage[key].c === true, "lista zapamiętana lokalnie (" + (key || "brak") + ")");
-  assert(key && key.endsWith(".u1:"), "pamięć listy przypisana do konta");
+  assert(key && key.endsWith("." + w.CK.hashAcct("u1:")) && !key.includes("u1"), "pamięć listy przypisana do konta (skrót, bez surowego id)");
   w.close();
 
   // 2) ponowne uruchomienie przeglądarki: lista z pamięci od razu, bez czekania na sieć

@@ -26,15 +26,17 @@
   // ---------- API ----------
   let token = null, accountId = null, tokenAt = 0;
 
+  CK.dropToken = () => { token = null; tokenAt = 0; }; // od 1.9.0: wymusza ponowne pobranie sesji (np. zmiana konta)
   CK.getToken = async () => {
     if (token && Date.now() - tokenAt < 10 * 60 * 1000) return token;
     const r = await CK.fetch("/api/auth/session", { credentials: "include" });
     if (!r.ok) throw new Error(CK.t("err.session", { s: r.status }));
     const j = await r.json();
-    if (!j.accessToken) throw Object.assign(new Error(CK.t("err.noToken")), { code: "NOAUTH" });
+    if (!j.accessToken) { if (CK.store) CK.store.setAccount(null); throw Object.assign(new Error(CK.t("err.noToken")), { code: "NOAUTH" }); }
     token = j.accessToken; tokenAt = Date.now();
     accountId = (j.account && (j.account.id || j.account.account_id)) || CK.cookie("_account") || null;
     CK.acct = String((j.user && j.user.id) || "") + ":" + String(accountId || "");
+    if (CK.store) await CK.store.setAccount(CK.acct);
     return token;
   };
 
@@ -463,24 +465,94 @@
     autoOff: {},            // chatId -> 1: czat wyjęty ręcznie z folderu — auto-foldery go nie ruszają (od 1.7.0)
     history: [],            // [{id, text, conv, at, n}] — historia wysłanych promptów, najnowsze pierwsze, maks. 500 (od 1.6.0)
     enabled: true,          // włącznik całej wtyczki (ikona na pasku przeglądarki)
-    settings: { timestamps: true, showFab: true, lang: "auto", classicDark: false, minimap: true, sidebarMarks: true, chatWidth: 0, fontSize: 0, codeSave: true, backupEvery: 7, composerCount: true, uiTheme: "dark", whatsNew: true, follow: true, queue: true, promptHistory: true, highlights: true }
+    settings: { timestamps: true, showFab: true, lang: "auto", classicDark: false, minimap: true, sidebarMarks: true, chatWidth: 0, fontSize: 0, codeSave: true, backupEvery: 7, composerCount: true, uiTheme: "dark", whatsNew: true, follow: true, queue: true, promptHistory: true, highlights: true, doneSound: "off", doneVol: 0.5, collapseBtn: true, autoCollapse: false, enterNewline: false, arrowHistory: false, ctxBar: true }
   });
+
+  // ---------- dane osobno dla każdego konta ChatGPT (od 1.9.0) ----------
+  // Foldery, tagi, gwiazdki, zakładki, notatki do czatów, zakreślenia i reguły należą do konta (user.id + workspace),
+  // bo dotyczą konkretnych czatów. Prompty, łańcuchy, historia promptów, notatnik i ustawienia są wspólne.
+  // W chrome.storage: „a.<skrót konta>.<klucz>”. Skrót = hash identyfikatora (bez e-maila, bez danych osobowych).
+  // Migracja: przy pierwszym rozpoznaniu konta stare dane (z 1.8.x) przechodzą do tego konta — nic nie ginie.
+  const ACCT_KEYS = ["folders", "chatFolder", "chatTags", "stars", "bookmarks", "notes", "chatNotes", "highlights", "rules", "autoOff"];
+  CK.ACCT_KEYS = ACCT_KEYS;
+  const isAcctKey = k => ACCT_KEYS.includes(k);
+  const hashAcct = str => { // cyrb53 → base36
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  };
+  CK.hashAcct = hashAcct;
+  const mergeVal = (a, b) => {
+    if (a === undefined) return b;
+    if (Array.isArray(a) && Array.isArray(b)) { const ids = new Set(a.map(x => x && x.id)); return [...a, ...b.filter(x => !(x && x.id && ids.has(x.id)))]; }
+    if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) return { ...b, ...a };
+    return a;
+  };
+  let acctResolve; const acctReady = new Promise(r => (acctResolve = r));
 
   CK.store = {
     data: DEFAULTS(),
     listeners: new Set(),
+    acct: null,        // skrót bieżącego konta (null = nieznane / wylogowany)
+    acctOk: false,     // konto potwierdzone sesją w tej karcie
+    acctReady,
+    // bez rozpoznanego konta dane czatów lądują w starych kluczach i przy rozpoznaniu konta są do niego dołączane
+    k(key) { return isAcctKey(key) && this.acct ? "a." + this.acct + "." + key : key; },
     async load() {
-      const keys = Object.keys(DEFAULTS());
-      const r = await chrome.storage.local.get(keys);
       const d = DEFAULTS();
-      for (const k of keys) if (r[k] !== undefined) d[k] = k === "settings" ? { ...d.settings, ...r[k] } : r[k];
+      const shared = Object.keys(d).filter(k => !isAcctKey(k));
+      const r = await chrome.storage.local.get([...shared, "acctLast"]);
+      for (const k of shared) if (r[k] !== undefined) d[k] = k === "settings" ? { ...d.settings, ...r[k] } : r[k];
       this.data = d;
+      // ostatnio używane konto — od razu, żeby panel i pasek boczny nie migały; potwierdzenie przychodzi z sesji
+      if (!this.acct) await this.loadAcct(r.acctLast || null); // null = stare klucze (1.8.x / zapisy bez konta)
+      this.emit();
+      if (CK.getToken && !/^\/(auth|log-?in)/.test(location.pathname)) CK.getToken().catch(() => {});
+    },
+    async loadAcct(h) {
+      const sk = k => (h ? "a." + h + "." + k : k);
+      const r = await chrome.storage.local.get(ACCT_KEYS.map(sk));
+      const def = DEFAULTS();
+      for (const k of ACCT_KEYS) { const v = r[sk(k)]; this.data[k] = v !== undefined ? v : def[k]; }
+      this.acct = h || null;
+    },
+    // wołane z CK.getToken po każdym pobraniu sesji (raw = „user.id:workspace”, null = wylogowany)
+    async setAccount(raw) {
+      if (!raw) {
+        if (this.acct) { await this.loadAcct(null); this.acctOk = false; this.emit(); }
+        return;
+      }
+      const h = hashAcct(String(raw));
+      if (h === this.acct && this.acctOk) return;
+      await this.migrate(h);
+      await this.loadAcct(h);
+      this.acctOk = true;
+      try { await chrome.storage.local.set({ acctLast: h }); } catch {}
+      acctResolve(h);
       this.emit();
     },
-    async save(...keys) {
-      const obj = {};
-      for (const k of keys.length ? keys : Object.keys(this.data)) obj[k] = this.data[k];
+    // stare klucze (dane z 1.8.x albo zapisy sprzed rozpoznania konta) → do konta h; istniejące dane konta zostają, brakujące się dopisują
+    async migrate(h) {
+      const r = await chrome.storage.local.get(["acctMigrated", ...ACCT_KEYS]);
+      const legacy = ACCT_KEYS.filter(k => r[k] !== undefined);
+      if (r.acctMigrated && !legacy.length) return;
+      const cur = await chrome.storage.local.get(legacy.map(k => "a." + h + "." + k));
+      const obj = r.acctMigrated ? {} : { acctMigrated: { to: h, at: Date.now(), keys: legacy.length } };
+      for (const k of legacy) obj["a." + h + "." + k] = mergeVal(cur["a." + h + "." + k], r[k]);
       await chrome.storage.local.set(obj);
+      if (legacy.length) await chrome.storage.local.remove(legacy);
+    },
+    async save(...keys) {
+      const list = keys.length ? keys : Object.keys(this.data);
+      if (list.some(isAcctKey) && !this.acctOk && CK.getToken) {
+        const tp = CK.getToken().then(() => {}, () => {});
+        await Promise.race([acctReady, tp, CK.sleep(5000)]);
+      }
+      const obj = {};
+      for (const k of list) obj[this.k(k)] = this.data[k];
+      if (Object.keys(obj).length) await chrome.storage.local.set(obj);
       this.emit();
     },
     onChange(fn) { this.listeners.add(fn); },
@@ -489,12 +561,20 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
+    const st = CK.store, pre = st.acct ? "a." + st.acct + "." : null;
     let touched = false;
     for (const [k, v] of Object.entries(changes)) {
-      if (k in CK.store.data) { CK.store.data[k] = v.newValue ?? DEFAULTS()[k]; touched = true; }
+      let key = null;
+      if (pre && k.startsWith(pre) && isAcctKey(k.slice(pre.length))) key = k.slice(pre.length);
+      else if (k in st.data && (!isAcctKey(k) || !st.acct)) key = k;
+      if (!key) continue;
+      st.data[key] = v.newValue ?? DEFAULTS()[key]; touched = true;
     }
-    if (touched) CK.store.emit();
+    if (touched) st.emit();
   });
+
+  // Czaty, które naprawdę są na liście tego konta (panel ustawia CK.knownChats). null = lista jeszcze niepełna → nie filtrujemy.
+  CK.known = () => { try { return CK.knownChats ? CK.knownChats() : null; } catch { return null; } };
 
   // ---------- foldery ----------
   // ---------- tagi czatów (od 1.3.0): małe litery, bez #, maks. 12 na czat ----------
@@ -504,8 +584,8 @@
     of: id => CK.store.data.chatTags[id] || [],
     // wszystkie tagi z liczbą czatów, najczęstsze pierwsze
     all() {
-      const m = new Map();
-      for (const arr of Object.values(CK.store.data.chatTags)) for (const g of arr) m.set(g, (m.get(g) || 0) + 1);
+      const m = new Map(), known = CK.known();
+      for (const [id, arr] of Object.entries(CK.store.data.chatTags)) { if (known && !known.has(id)) continue; for (const g of arr) m.set(g, (m.get(g) || 0) + 1); }
       return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], CK.lang));
     },
     async add(ids, tags) {
@@ -576,8 +656,8 @@
       await CK.store.save("chatFolder", "autoOff");
     },
     chatsIn(folderId) {
-      const ids = this.subtree(folderId);
-      return Object.entries(CK.store.data.chatFolder).filter(([, f]) => ids.has(f)).map(([c]) => c);
+      const ids = this.subtree(folderId), known = CK.known();
+      return Object.entries(CK.store.data.chatFolder).filter(([c, f]) => ids.has(f) && (!known || known.has(c))).map(([c]) => c);
     }
   };
 
@@ -585,6 +665,27 @@
   CK.convBus = new Set();
   CK.lastConv = null;
   CK.emitConv = (conv, id) => { CK.lastConv = { id: id || conv.conversation_id || null, conv }; CK.convCache.put(CK.lastConv.id, conv); CK.convBus.forEach(f => { try { f(conv); } catch (e) { console.error(e); } }); };
+
+
+  // Import kopii (od 1.9.0): replace = jak dawniej (dane z pliku zastępują bieżące konto + wspólne),
+  // merge = dołącz: dopisuje brakujące foldery/notatki/prompty…, nie nadpisuje istniejących przypisań ani ustawień.
+  CK.importData = (j, merge) => {
+    const d = CK.store.data;
+    const KEYS = ["folders", "chatFolder", "chatTags", "stars", "prompts", "bookmarks", "notes", "chatNotes", "globalNote", "highlights", "rules", "chains", "history", "settings", "autoOff"];
+    if (!merge) { for (const k of KEYS) if (j[k] !== undefined) d[k] = j[k]; return; }
+    const isObj = o => o && typeof o === "object" && !Array.isArray(o);
+    const byId = (cur, add) => { const have = new Set((cur || []).map(x => x && x.id)); return [...(cur || []), ...(Array.isArray(add) ? add : []).filter(x => x && x.id && !have.has(x.id))]; };
+    for (const k of ["folders", "notes", "highlights", "rules", "chains"]) if (Array.isArray(j[k])) d[k] = byId(d[k], j[k]);
+    if (Array.isArray(j.prompts)) d.prompts = byId(d.prompts || [], j.prompts);
+    if (Array.isArray(j.history)) { const have = new Set((d.history || []).map(x => x.text)); d.history = [...(d.history || []), ...j.history.filter(x => x && x.text && !have.has(x.text))].slice(0, 500); }
+    for (const k of ["chatFolder", "stars", "bookmarks", "chatNotes", "autoOff"]) if (isObj(j[k])) d[k] = { ...j[k], ...(d[k] || {}) };
+    if (isObj(j.chatTags)) { const ct = d.chatTags || (d.chatTags = {}); for (const [id, arr] of Object.entries(j.chatTags)) ct[id] = CK.tags.norm([...(ct[id] || []), ...(Array.isArray(arr) ? arr : [])]); }
+    if (typeof j.globalNote === "string" && j.globalNote.trim() && j.globalNote !== d.globalNote) d.globalNote = d.globalNote ? d.globalNote + "\n\n" + j.globalNote : j.globalNote;
+    // folder z pliku wskazuje rodzica, którego nie ma → na najwyższy poziom
+    const fids = new Set(d.folders.map(f => f.id));
+    for (const f of d.folders) if (f.parent && !fids.has(f.parent)) f.parent = null;
+    for (const [c, f] of Object.entries(d.chatFolder)) if (!fids.has(f)) delete d.chatFolder[c];
+  };
 
   CK.uid = (p = "x") => p + "_" + Math.random().toString(36).slice(2, 10);
 

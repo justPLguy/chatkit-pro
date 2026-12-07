@@ -20,11 +20,13 @@
       gone: new Set(), syncing: false, syncedAt: 0, saveT: 0, noCache: false,
       // po przeniesieniu czatów między listami (archiwizacja/przywracanie) pamięć jest nieaktualna → wczytaj od nowa
       reset() { this.items = []; this.projDone = false; this.offset = 0; this.done = false; this.total = null; this.syncedAt = 0; this.noCache = true; this.gen = (this.gen || 0) + 1; },
-      async cacheKey() { await CK.getToken(); return "ckp.list." + (archived ? "archive" : "chats") + "." + (CK.acct || "default"); },
+      // od 1.9.0 klucz ze skrótem konta (bez surowego identyfikatora); stary klucz z 1.5.1–1.8.x przenosimy przy odczycie
+      async cacheKey(old = false) { await CK.getToken(); const a = CK.acct || "default"; return "ckp.list." + (archived ? "archive" : "chats") + "." + (old ? a : CK.hashAcct(a)); },
       async restore() {
         try {
           const k = await this.cacheKey();
-          const r = (await chrome.storage.local.get(k))[k];
+          let r = (await chrome.storage.local.get(k))[k];
+          if (!r) { const ok = await this.cacheKey(true); r = (await chrome.storage.local.get(ok))[ok]; if (r) { await chrome.storage.local.set({ [k]: r }); await chrome.storage.local.remove(ok); } }
           if (this.noCache || !r || !Array.isArray(r.i) || !r.i.length || this.items.length) return false;
           this.items = r.i.filter(a => !this.gone.has(a[0])).map(a => ({ key: a[0], title: a[1] || t("untitled"), date: a[2], created: a[3], gizmo: a[4] || null }));
           this.offset = this.items.length; this.total = typeof r.t === "number" ? r.t : null; this.done = !!r.c; this.syncedAt = r.s || 0;
@@ -241,6 +243,15 @@
   const orphan = { done: false, running: false, stop: false, gone: new Set(ls.get("libgone", [])) };
 
   CK.sources = sources;
+  // od 1.9.0: liczniki folderów/tagów liczą tylko czaty z listy tego konta (gdy lista jest kompletna)
+  let knownCache = { n: -1, gen: -1, a: null, b: null, set: null };
+  CK.knownChats = () => {
+    const s = sources.chats; if (!s.done || !s.items.length) return null;
+    const it = s.items, a = it[0].key, b = it[it.length - 1].key;
+    if (knownCache.n !== it.length || knownCache.gen !== (s.gen || 0) || knownCache.a !== a || knownCache.b !== b)
+      knownCache = { n: it.length, gen: s.gen || 0, a, b, set: new Set(it.map(i => i.key)) };
+    return knownCache.set;
+  };
   const LIST_TABS = ["chats", "archive", "lib"];
   const sel = Object.fromEntries(LIST_TABS.map(k => [k, new Set(ls.get("sel." + k, []))]));
   const saveSel = k => ls.set("sel." + k, [...sel[k]]);
@@ -1417,8 +1428,11 @@
       const file = e.target.files[0]; if (!file) return;
       try {
         const j = JSON.parse(await file.text());
-        if (!confirm(t("confirm.import"))) return;
-        for (const k of ["folders", "chatFolder", "chatTags", "stars", "prompts", "bookmarks", "notes", "chatNotes", "globalNote", "highlights", "rules", "chains", "history", "settings"]) if (j[k] !== undefined) d[k] = j[k];
+        if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error("JSON");
+        const how = await modal("⬆ " + t("set.importData"), () => el("p", {}, t("n19.impText")),
+          [{ label: t("ui.cancel"), result: null }, { label: t("n19.impMerge"), result: "merge" }, { label: t("n19.impReplace"), result: "replace", cls: "primary" }]);
+        if (!how) return;
+        CK.importData(j, how === "merge");
         await CK.store.save();
         setMsg(t("msg.imported"));
       } catch (err) { setMsg(t("msg.badFile", { e: err.message })); }
@@ -1447,6 +1461,16 @@
       chk("highlights", t("set.highlights"), true),
       chk("follow", t("set.follow"), true),
       chk("whatsNew", t("set.whatsNew"), true),
+      el("h3", {}, t("n19.setHead")),
+      el("div", { class: "rowb", style: "gap:8px;margin:2px 0 6px;flex-wrap:wrap" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("n19.sound")),
+        select([["off", t("n19.sOff")], ["bg", t("n19.sBg")], ["always", t("n19.sAlways")]], S.doneSound || "off", async v => { CK.store.data.settings.doneSound = v; await save(); }),
+        select([["0.25", t("n19.vLow")], ["0.5", t("n19.vMid")], ["1", t("n19.vHigh")]], String(S.doneVol ?? 0.5), async v => { CK.store.data.settings.doneVol = +v; await save(); }),
+        button("▶ " + t("n19.sTest"), () => { if (CK.sound) CK.sound.test(); })),
+      chk("collapseBtn", t("n19.setCollapse"), true),
+      chk("autoCollapse", t("n19.setAuto"), false),
+      chk("enterNewline", t("n19.setEnter"), false),
+      chk("arrowHistory", t("n19.setArrows"), false),
+      chk("ctxBar", t("n19.setCtx"), true),
       el("h3", {}, t("set.updates")),
       ...(upd && upd.store ? [el("p", {}, t("upd.current", { v: CK.VERSION })), el("p", { style: "color:#86efac" }, "✓ " + t("upd.store"))] : [
       el("p", {}, t("upd.current", { v: CK.VERSION }) + (upd && upd.latest ? " · " + t("upd.latest", { v: upd.latest }) : "")),
@@ -1469,6 +1493,7 @@
         select([["7", t("bak.d7")], ["14", t("bak.d14")], ["30", t("bak.d30")], ["0", t("bak.off")]], String(S.backupEvery ?? 7),
           async v => { CK.store.data.settings.backupEvery = +v; await save(); renderBackup(); })),
       el("p", {}, t("bak.last", { d: bak.lastBackup ? CK.fmtDate(bak.lastBackup, true) : t("bak.never") })),
+      el("p", { class: "muted" }, t("n19.acctInfo")),
       el("div", { class: "rowb" },
         button("⬇ " + t("set.exportData"), exportBackup),
         button("🗄 " + t("n18.bkBtn"), () => { switchTab("chats"); fullBackupFlow(); }),

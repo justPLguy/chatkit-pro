@@ -10,6 +10,8 @@ const dom = new JSDOM(`<!DOCTYPE html><html lang="en-US"><body><nav></nav><main>
   { url: "https://chatgpt.com/", runScripts: "outside-only", pretendToBeVisual: true });
 const w = dom.window, d = w.document;
 const storage = { welcomeSeen: 1, lang: "en" };
+// od 1.9.0 dane czatów są per konto: S.x = storage["a.<konto>.x"]
+const S = new Proxy({}, { get: (_, k) => storage[(w.CK && w.CK.store && w.CK.store.k(k)) || k] });
 let fetches = 0;
 w.fetch = async () => { fetches++; return { ok: false, status: 404, json: async () => ({}) }; };
 w.chrome = {
@@ -69,12 +71,12 @@ function conv(title, msgs) {
   // 4) automatycznie po odświeżeniu listy: przenosi, zapisuje, nie rusza czatów wyjętych ręcznie
   CK.store.data.rules = [rule, { id: "r2", target: "sort", words: "trip", folder: work.id, auto: false }];
   let n = await AF.apply(items);
-  assert(n === 2 && storage.chatFolder.a1 === fin.id && storage.chatFolder.a2 === fin.id, "apply: 2 nowe czaty trafiły do Finance i zapisały się");
-  assert(!storage.chatFolder.a4, "reguła bez „automatycznie” nie działa sama");
-  assert(storage.chatFolder.a3 === work.id, "czat już w folderze zostaje tam, gdzie był");
+  assert(n === 2 && S.chatFolder.a1 === fin.id && S.chatFolder.a2 === fin.id, "apply: 2 nowe czaty trafiły do Finance i zapisały się");
+  assert(!S.chatFolder.a4, "reguła bez „automatycznie” nie działa sama");
+  assert(S.chatFolder.a3 === work.id, "czat już w folderze zostaje tam, gdzie był");
   await CK.folders.assign(["a1"], null);
   n = await AF.apply(items);
-  assert(n === 0 && !storage.chatFolder.a1 && storage.autoOff.a1, "czat wyjęty ręcznie z folderu reguła zostawia w spokoju");
+  assert(n === 0 && !S.chatFolder.a1 && S.autoOff.a1, "czat wyjęty ręcznie z folderu reguła zostawia w spokoju");
   assert(AF.candidates(rule, items).map(i => i.key).join() === "a1", "…ale ręczny podgląd/„Uruchom” nadal go pokazuje");
   assert((await AF.apply([])) === 0 && (await AF.apply(null)) === 0, "pusta lista = nic do zrobienia");
 

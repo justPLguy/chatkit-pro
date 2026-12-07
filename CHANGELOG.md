@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.9.0 — 2026-12-08
+### English
+- 👤 **Separate data for each ChatGPT account** — folders, tags, stars, bookmarks, chat notes, highlights and rules now belong to the ChatGPT account (and workspace) you are signed in with, so two accounts in one browser no longer share them. Prompts, prompt chains, prompt history, the notepad and settings stay shared. Your existing data moves to the account you use first after the update — nothing is lost. Only a short hash of the account ID is stored, never your e-mail
+- 🔢 **Correct folder and tag counts** — counters include only chats that are really on your chat list (a folder no longer says “120” when it is empty, e.g. after importing data from another account)
+- ⬆ **Import: Merge or Replace** — importing a JSON backup asks whether to replace the current account's data or merge it in (merge adds missing folders, notes, prompts… and keeps your existing assignments and settings)
+- 🔔 **Sound when an answer is finished** — ⚙ Settings → New in 1.9: when the tab is in the background or always, three volume levels and a Test button. Off by default. Generated in the browser (Web Audio), no audio files, no new permissions
+- ↕ **Collapse long answers** — a “Collapse / Expand” button on answers longer than about two screens; optionally collapse older long answers in long chats automatically. Clicking a collapsed answer, or jumping to it from the minimap, expands it
+- ⏎ **Enter adds a new line (option)** — Ctrl+Enter / ⌘+Enter sends. Works with IME input (Japanese, Chinese, Korean) and with the message queue (Ctrl+Enter while ChatGPT answers = add to the queue). Off by default
+- ↑↓ **Previous prompts with the arrow keys (option)** — in an empty message box ↑ / ↓ go through your prompt history; with text in the box the arrows work as usual. Off by default
+- 📏 **Conversation length + Continue in a new chat** — above the message box: an estimate of the conversation length (~tokens, about 4 characters per token) and the number of messages. In long chats a “Continue in a new chat” button opens a new chat with the conversation inserted as context — nothing is sent automatically. It is an estimate: the real limit depends on the model and your plan
+- 🔒 The remembered chat list now uses the same account hash (the old entry is moved automatically)
+- No new permissions
+### Polski
+- 👤 **Dane osobno dla każdego konta ChatGPT** — foldery, tagi, gwiazdki, zakładki, notatki do czatów, zakreślenia i reguły należą teraz do konta ChatGPT (i workspace), na którym jesteś zalogowany, więc dwa konta w jednej przeglądarce nie mają już wspólnych danych. Prompty, łańcuchy, historia promptów, notatnik i ustawienia są wspólne. Twoje dotychczasowe dane przechodzą do konta, którego użyjesz jako pierwszego po aktualizacji — nic nie ginie. Zapisywany jest tylko krótki skrót identyfikatora konta, nigdy e-mail
+- 🔢 **Poprawne liczniki folderów i tagów** — liczą tylko czaty, które naprawdę są na Twojej liście (folder nie pokazuje już „120”, gdy jest pusty, np. po imporcie danych z innego konta)
+- ⬆ **Import: Dołącz albo Zastąp** — import kopii JSON pyta, czy zastąpić dane bieżącego konta, czy dołączyć do nich (dołączanie dopisuje brakujące foldery, notatki, prompty… i zostawia Twoje przypisania i ustawienia)
+- 🔔 **Dźwięk po zakończeniu odpowiedzi** — ⚙ Ustawienia → Nowości 1.9: gdy karta jest w tle albo zawsze, trzy poziomy głośności i przycisk Test. Domyślnie wyłączony. Generowany w przeglądarce (Web Audio), bez plików audio i bez nowych uprawnień
+- ↕ **Zwijanie długich odpowiedzi** — przycisk „Zwiń / Rozwiń” przy odpowiedziach dłuższych niż ok. dwa ekrany; opcjonalnie automatyczne zwijanie starszych długich odpowiedzi w długich czatach. Kliknięcie zwiniętej odpowiedzi albo przejście do niej z minimapy ją rozwija
+- ⏎ **Enter dodaje nową linię (opcja)** — Ctrl+Enter / ⌘+Enter wysyła. Działa z IME (japoński, chiński, koreański) i z kolejką wiadomości (Ctrl+Enter, gdy ChatGPT odpowiada = do kolejki). Domyślnie wyłączone
+- ↑↓ **Poprzednie prompty strzałkami (opcja)** — w pustym polu wiadomości ↑ / ↓ przechodzą po historii promptów; gdy w polu jest tekst, strzałki działają normalnie. Domyślnie wyłączone
+- 📏 **Długość rozmowy + Kontynuuj w nowym czacie** — nad polem wiadomości: szacunkowa długość rozmowy (~tokeny, ok. 4 znaki na token) i liczba wiadomości. W długich czatach przycisk „Kontynuuj w nowym czacie” otwiera nowy czat z rozmową wstawioną jako kontekst — nic nie wysyła się samo. To szacunek: prawdziwy limit zależy od modelu i planu
+- 🔒 Zapamiętana lista czatów używa teraz tego samego skrótu konta (stary wpis przenosi się sam)
+- Bez nowych uprawnień
+
 ## v1.8.2 — 2026-12-07
 ### English
 - 👋 **Welcome page with a mini tutorial** — after the first install ChatKit Pro opens https://chatkit.justplguy.com/welcome/ in your language: three steps to start (pin the icon, open ChatGPT, click the red 🧰 or press Alt+Shift+K) and four short clips showing the basics (the panel, bulk cleanup, folders, export). Updates still open “What's new” as before
