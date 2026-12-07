@@ -38,8 +38,8 @@
 <a id="english"></a>
 
 > [!TIP]
-> ### ✨ New in 1.8 — a tidier panel, rule templates and a full backup
-> **Actions appear when you select chats** — Archive, Delete, Move to… and ⋯ More, with export in one window. **Rule templates:** Gifts, Work, Code, Study, old chats, old AI images — added in one click. **Full backup:** every chat as Markdown plus your folders, tags, prompts and notes in one ZIP. Still free, still no servers.
+> ### ✨ New in 1.9 — one browser, several ChatGPT accounts, and long chats under control
+> **Separate data for each ChatGPT account:** folders, tags, stars, notes and rules no longer mix between accounts, and folder counts are right. **Long chats:** collapse long answers, see how long the conversation is (~tokens) and continue in a new chat with the context inserted. **Optional:** a sound when ChatGPT finishes, Enter for a new line (Ctrl+Enter sends), ↑ / ↓ for your previous prompts. Still free, still no servers.
 
 <p align="center">
   <img src=".github/follow-demo.gif" width="640" alt="Animation: without ChatKit Pro the answer runs under the message box; with ChatKit Pro the newest line stays in view">
@@ -53,8 +53,10 @@ ChatGPT deletes chats one at a time, keeps every file in the Library after the c
 
 | | |
 |---|---|
-| 🗄 **Full backup** | One ZIP with all your chats as Markdown files plus your folders, tags, stars, prompts, notes and rules. *New in 1.8* |
-| 📋 **Rule templates** | Ready-made cleanup rules — Gifts, Work, Code, Study, archive old chats, delete old AI images — in one click. *New in 1.8* |
+| 👤 **Separate data per account** | Use two ChatGPT accounts in one browser — each keeps its own folders, tags, stars, notes and rules. Import asks: merge or replace. *New in 1.9* |
+| 📏 **Long chats under control** | Collapse long answers, see the conversation length (~tokens) and continue in a new chat with the context inserted. Optional sound when an answer is done, Enter = new line, ↑ / ↓ prompt history. *New in 1.9* |
+| 🗄 **Full backup** | One ZIP with all your chats as Markdown files plus your folders, tags, stars, prompts, notes and rules. *Since 1.8* |
+| 📋 **Rule templates** | Ready-made cleanup rules — Gifts, Work, Code, Study, archive old chats, delete old AI images — in one click. *Since 1.8* |
 | 📁 **Auto-folders** | Rules sort chats into folders by words in the title or by the custom GPT they come from — new chats land there on their own. Preview first, take a chat out and the rule leaves it alone. *Since 1.7* |
 | ⤵ **Earlier chat as context** | Continue where you left off: insert a whole chat — or only your messages — into the message box with one click or `Shift+Enter` in quick jump. Edit it before sending. *Since 1.7* |
 | ⏳ **Message queue & prompt chains** | Type the next message while ChatGPT answers — it's sent when the answer is done. Chains send several prompts one after another. *Since 1.6* |
@@ -92,12 +94,12 @@ Full guide: **[How it works](https://chatkit.justplguy.com/how-it-works/)** · h
 
 **Firefox 140+** → **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/?utm_source=github&utm_medium=readme)** — one click, automatic updates.
 
-For testing you can also load `ChatKit-Pro-Firefox-v1.8.1.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
+For testing you can also load `ChatKit-Pro-Firefox-v1.9.0.zip` from **[Releases](../../releases)** as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`).
 
 <details>
 <summary><b>Manual install in Chrome (from GitHub)</b></summary>
 
-1. Download **`ChatKit-Pro-Chrome-v1.8.1.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
+1. Download **`ChatKit-Pro-Chrome-v1.9.0.zip`** from [Releases](../../releases) — not “Code → Download ZIP” — and unzip it.
    Updating? Unzip into **the same folder** as before — your data is tied to that folder.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. **Load unpacked** → choose the unzipped folder.
@@ -115,10 +117,10 @@ No servers, no analytics, no account. ChatKit Pro talks only to chatgpt.com with
 | Branch | What's inside |
 |---|---|
 | **`main`** *(you are here)* | this page, license, redirects from the old `justplguy.github.io/chatkit-pro` address |
-| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.8.1** |
-| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.8.1** |
+| **[`chrome`](../../tree/chrome)** | extension for Chrome, Edge, Brave, Opera — **v1.9.0** |
+| **[`firefox`](../../tree/firefox)** | extension for Firefox 140+ — **v1.9.0** |
 
-Downloads live in **[Releases](../../releases)** (`chrome-v1.8.1`, `firefox-v1.8.1`).
+Downloads live in **[Releases](../../releases)** (`chrome-v1.9.0`, `firefox-v1.9.0`).
 
 ## Support & contact
 
@@ -136,11 +138,13 @@ ChatKit Pro is free. If it saves you time, you can **[buy me a coffee on Ko-fi](
 
 Hurtowe usuwanie czatów, czysta Biblioteka, foldery, które same się zapełniają, eksport — i każdy wcześniejszy czat jako kontekst jednym kliknięciem. Za darmo, open source, bez konta i bez serwerów.
 
-> **✨ Nowość w 1.8 — schludniejszy panel, szablony reguł i pełna kopia zapasowa.** Akcje pojawiają się po zaznaczeniu czatów (Archiwizuj, Usuń, Przenieś do… i ⋯ Więcej, eksport w jednym oknie). Szablony reguł: Prezenty, Praca, Kod, Nauka, stare czaty, stare obrazy AI — jednym kliknięciem. Pełna kopia zapasowa: wszystkie czaty w Markdown i Twoje foldery, tagi, prompty i notatki w jednym ZIP-ie. Dalej za darmo i bez serwerów.
+> **✨ Nowość w 1.9 — jedna przeglądarka, kilka kont ChatGPT i długie czaty pod kontrolą.** Dane osobno dla każdego konta: foldery, tagi, gwiazdki, notatki i reguły nie mieszają się między kontami, a liczniki folderów są poprawne. Długie czaty: zwijanie długich odpowiedzi, długość rozmowy (~tokeny) i kontynuacja w nowym czacie z wstawionym kontekstem. Opcjonalnie: dźwięk, gdy ChatGPT skończy, Enter = nowa linia (Ctrl+Enter wysyła), ↑ / ↓ poprzednie prompty. Dalej za darmo i bez serwerów.
 
 **Co dostajesz:**
-- 🗄 **Pełna kopia zapasowa** — wszystkie czaty w Markdown i Twoje dane w jednym ZIP-ie *(nowość w 1.8)*
-- 📋 **Szablony reguł** — gotowe reguły sprzątania jednym kliknięciem *(nowość w 1.8)*
+- 👤 **Dane osobno dla każdego konta ChatGPT** — własne foldery, tagi, gwiazdki, notatki i reguły; import: dołącz albo zastąp *(nowość w 1.9)*
+- 📏 **Długie czaty pod kontrolą** — zwijanie odpowiedzi, długość rozmowy, kontynuacja w nowym czacie; opcjonalnie dźwięk, Enter = nowa linia, ↑ / ↓ historia *(nowość w 1.9)*
+- 🗄 **Pełna kopia zapasowa** — wszystkie czaty w Markdown i Twoje dane w jednym ZIP-ie *(od 1.8)*
+- 📋 **Szablony reguł** — gotowe reguły sprzątania jednym kliknięciem *(od 1.8)*
 - 📁 **Auto-foldery** — reguły przenoszą czaty do folderów według słów w tytule albo własnego GPT; nowe czaty trafiają tam same *(od 1.7)*
 - ⤵ **Wcześniejszy czat jako kontekst** — cały czat albo tylko Twoje wiadomości w polu wiadomości, jednym kliknięciem *(od 1.7)*
 - ⏳ **Kolejka wiadomości i łańcuchy promptów** — pisz następną wiadomość, kiedy ChatGPT odpowiada; wyśle się sama *(od 1.6)*
