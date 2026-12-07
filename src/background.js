@@ -116,7 +116,7 @@ async function checkUpdate(force = false) {
 
 // ===================== „Co nowego” po aktualizacji (od 1.3.0) =====================
 // Po każdej aktualizacji do wyższej wersji (od 1.6.0 także poprawki X.Y.Z) otwieramy raz stronę „Co nowego” w języku wtyczki.
-// Instalacja nie otwiera niczego. Wyłączysz to w ⚙ Ustawieniach („Pokaż »Co nowego« po aktualizacji”).
+// Wyłączysz to w ⚙ Ustawieniach („Pokaż »Co nowego« po aktualizacji”). Pierwsza instalacja — strona powitalna (od 1.8.2, niżej).
 // Od 1.5.0 strona jest na własnej domenie (stary adres justplguy.github.io/chatkit-pro przekierowuje tutaj).
 const WHATS_NEW = "https://chatkit.justplguy.com/releases/";
 const SITE_LANGS = ["en", "pl", "fr", "de", "es", "pt-BR", "it", "nl", "cs", "uk", "tr", "ja", "zh-CN", "ko", "id", "vi", "ru", "hi", "th", "zh-TW"];
@@ -142,14 +142,39 @@ async function showWhatsNew(previousVersion) {
   return true;
 }
 
+// ===================== Powitanie i pożegnanie (od 1.8.2) =====================
+// Pierwsza instalacja → raz strona powitalna (3 kroki na start) w języku przeglądarki/wtyczki.
+// Odinstalowanie → przeglądarka sama otwiera stronę pożegnalną (runtime.setUninstallURL — bez nowych uprawnień).
+// W adresach tylko język i numer wersji — żadnych danych użytkownika.
+const WELCOME = "https://chatkit.justplguy.com/welcome/";
+const GOODBYE = "https://chatkit.justplguy.com/goodbye/";
+async function langPref() {
+  const { settings } = await chrome.storage.local.get("settings");
+  return siteLang(settings && settings.lang);
+}
+async function showWelcome() {
+  await chrome.tabs.create({ url: `${WELCOME}?lang=${encodeURIComponent(await langPref())}` });
+}
+async function setGoodbyeUrl() {
+  try {
+    if (!chrome.runtime.setUninstallURL) return;
+    const v = chrome.runtime.getManifest().version;
+    await chrome.runtime.setUninstallURL(`${GOODBYE}?lang=${encodeURIComponent(await langPref())}&v=${encodeURIComponent(v)}`);
+  } catch (e) { console.warn("[ChatKit Pro] strona pożegnalna", e.message); }
+}
+
 chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion } = {}) => {
-  // Instalacja nie otwiera żadnej karty (od 1.2.0) — karta powitalna pokaże się przy pierwszym otwarciu panelu na ChatGPT.
+  setGoodbyeUrl();
+  if (reason === "install") { try { await showWelcome(); } catch (e) { console.warn("[ChatKit Pro] powitanie", e.message); } }
   if (reason === "update") { try { await showWhatsNew(previousVersion); } catch (e) { console.warn("[ChatKit Pro] co nowego", e.message); } }
   if (chrome.alarms && !(await isStoreInstall())) chrome.alarms.create("ck-update", { periodInMinutes: 24 * 60 });
   checkUpdate(true);
 });
-chrome.runtime.onStartup.addListener(() => { refreshAction(); checkUpdate(); });
+chrome.runtime.onStartup.addListener(() => { refreshAction(); checkUpdate(); setGoodbyeUrl(); });
+// Zmiana języka w ⚙ Ustawieniach → strona pożegnalna też w tym języku.
+chrome.storage.onChanged.addListener((ch, area) => { if (area === "local" && ch.settings) setGoodbyeUrl(); });
 refreshAction();
+setGoodbyeUrl();
 // Wersja do Chrome Web Store nie ma uprawnienia "alarms" (aktualizuje ją Chrome) — wtedy tego nie rejestrujemy.
 if (chrome.alarms) chrome.alarms.onAlarm.addListener(a => { if (a.name === "ck-update") checkUpdate(true); });
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {

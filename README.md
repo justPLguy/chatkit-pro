@@ -3,7 +3,7 @@
 <h1 align="center">ChatKit Pro by JustPLGuy — Firefox</h1>
 
 <p align="center">
-<b>v1.8.1</b> · Firefox 140+ · MIT<br>
+<b>v1.8.2</b> · Firefox 140+ · MIT<br>
 <a href="https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/"><b>🦊 Add to Firefox (Firefox Add-ons)</b></a> · <a href="https://chromewebstore.google.com/detail/chatkit-pro-by-justplguy/pehdgnogfmaeeldpjdmadfpankacofhh">🛒 Chrome version</a><br>
 Free, open-source power tools for ChatGPT.<br>
 <sub>✨ New in 1.8: <b>a tidier panel</b> · <b>rule templates</b> · <b>full backup</b></sub><br>
@@ -22,7 +22,7 @@ Free, open-source power tools for ChatGPT.<br>
 **Recommended:** install from **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/)** — it updates automatically.
 
 **For testing (temporary, removed when Firefox restarts):**
-1. Download **`ChatKit-Pro-Firefox-v1.8.1.zip`** from **[Releases](../../releases)** and unzip it.
+1. Download **`ChatKit-Pro-Firefox-v1.8.2.zip`** from **[Releases](../../releases)** and unzip it.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on…** and pick `manifest.json` from the unzipped folder.
 4. Open [chatgpt.com](https://chatgpt.com) and click the round **🧰** button (or press Alt+Shift+K). The **CK icon** in the toolbar is the on/off switch: red = on, grey = off.
@@ -50,7 +50,7 @@ Bug reports, ideas, questions: **[GitHub Issues](../../issues)** or **[contact@j
 **Polecane:** zainstaluj z **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chatkit-pro-by-justplguy/)** — aktualizuje się sama.
 
 **Do testów (tymczasowo, znika po restarcie Firefoksa):**
-1. Pobierz **`ChatKit-Pro-Firefox-v1.8.1.zip`** z **[Releases](../../releases)** i rozpakuj.
+1. Pobierz **`ChatKit-Pro-Firefox-v1.8.2.zip`** z **[Releases](../../releases)** i rozpakuj.
 2. Otwórz `about:debugging#/runtime/this-firefox`.
 3. Kliknij **Załaduj tymczasowy dodatek…** i wskaż `manifest.json` z rozpakowanego folderu.
 4. Otwórz [chatgpt.com](https://chatgpt.com) i kliknij okrągły przycisk **🧰** (albo Alt+Shift+K). **Ikona CK** na pasku to włącznik: czerwona = włączona, szara = wyłączona.

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.8.2 — 2026-12-07
+### English
+- 👋 **Welcome page with a mini tutorial** — after the first install ChatKit Pro opens https://chatkit.justplguy.com/welcome/ in your language: three steps to start (pin the icon, open ChatGPT, click the red 🧰 or press Alt+Shift+K) and four short clips showing the basics (the panel, bulk cleanup, folders, export). Updates still open “What's new” as before
+- 💬 **Goodbye page with a quick survey** — when you uninstall ChatKit Pro, the browser opens https://chatkit.justplguy.com/goodbye/ where you can tick why and leave a note. Optional; the extension itself sends nothing. The address contains only the language and the version number
+- No new permissions (`runtime.setUninstallURL` needs none)
+### Polski
+- 👋 **Strona powitalna z mini poradnikiem** — po pierwszej instalacji ChatKit Pro otwiera https://chatkit.justplguy.com/welcome/ w Twoim języku: trzy kroki na start (przypnij ikonę, otwórz ChatGPT, kliknij czerwony 🧰 albo Alt+Shift+K) i cztery krótkie klipy z podstawami (panel, sprzątanie hurtem, foldery, eksport). Po aktualizacji nadal otwiera się „Co nowego”
+- 💬 **Strona pożegnalna z krótką ankietą** — po odinstalowaniu ChatKit Pro przeglądarka otwiera https://chatkit.justplguy.com/goodbye/, gdzie możesz zaznaczyć powód i zostawić wiadomość. Dobrowolnie; sama wtyczka niczego nie wysyła. W adresie jest tylko język i numer wersji
+- Bez nowych uprawnień (`runtime.setUninstallURL` ich nie wymaga)
+
 ## v1.8.1 — 2026-12-07
 ### English
 - 📌 **Chats in pinned projects** — chats inside a pinned ChatGPT project were missing from the chat list, the full-text search index, bulk actions and the full backup, because ChatGPT leaves them out of its regular chat list. ChatKit Pro now also loads the chats of every project
