@@ -287,7 +287,44 @@
     header { padding: 6px 10px 0; display: flex; align-items: center; gap: 4px; }
     header b { font-size: 13px; margin-right: 6px; color: var(--ck-acctx, #f87171); }
     header b small { font-weight: 400; font-size: 11px; color: var(--ck-mut2, #888); margin-left: 2px; }
-    #tabs { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 0 8px; border-bottom: 1px solid var(--ck-line, #333); }
+    #main { flex: 1; display: flex; min-height: 0; }
+    #col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    /* od 1.10.0: pionowe menu z grupami */
+    #rail { width: 74px; flex-shrink: 0; border-right: 1px solid var(--ck-line, #333); display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 5px; overflow-y: auto; }
+    #rail .rb { background: none !important; border: none !important; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px !important; border-radius: 9px !important;
+      color: var(--ck-mut, #aaa) !important; font-size: 10.5px !important; line-height: 1.15; text-align: center; position: relative; min-width: 0; }
+    #rail .rb span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #rail .rb:hover { background: var(--ck-bg3, #2a2a2a) !important; color: var(--ck-tx, #eee) !important; }
+    #rail .rb.active { background: var(--ck-actv, #2f2626) !important; color: var(--ck-strong, #fff) !important; }
+    #rail .rb.active::before { content: ""; position: absolute; left: -5px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--ck-acc, #ef4444); }
+    #rail .rb svg { width: 21px; height: 21px; flex-shrink: 0; }
+    #rail .rsp { flex: 1; }
+    #tabs { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 0 8px; border-bottom: 1px solid var(--ck-line, #333); min-height: 0; }
+    #tabs:empty { display: none; }
+    * { scrollbar-width: thin; scrollbar-color: var(--ck-line2, #555) transparent; }
+    .sec { border: 1px solid var(--ck-line, #333); border-radius: 10px; margin: 0 0 8px; background: var(--ck-bg2, #242424); }
+    .sech { all: unset; box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 10px 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ck-strong, #fff); border-radius: 10px; }
+    .sech:hover { background: var(--ck-bg3, #2a2a2a); }
+    .sech .sect { flex: 1; }
+    .sech .chev { color: var(--ck-mut2, #999); font-size: 16px; transition: transform .15s; }
+    .sec.open .chev, .sec.found .chev { transform: rotate(90deg); }
+    .secb { display: none; padding: 0 12px 12px; }
+    .sec.open .secb, .sec.found .secb { display: block; }
+    .secb > label.chk { padding: 3px 0; }
+    .sec.fixed .chev { display: none; } .sec.fixed .sech { cursor: default; } .sec.fixed .sech:hover { background: none; }
+    .about .abtop { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+    .about .abtop b { font-size: 15px; color: var(--ck-acctx, #f87171); } .about .abv { font-size: 11px; color: var(--ck-mut2, #999); }
+    .about .abcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .about .abcard { border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .about .abcard p { margin: 0; color: var(--ck-tx2, #ccc); font-size: 12px; line-height: 1.5; flex: 1; }
+    .about .abh { font-weight: 600; font-size: 13px; color: var(--ck-strong, #fff); }
+    .about .rate { background: rgba(251,191,36,.10); border: 1px solid rgba(251,191,36,.45); }
+    .about .kofi { background: rgba(239,68,68,.10); border: 1px solid rgba(239,68,68,.45); }
+    .about .abbtn { align-self: flex-start; text-decoration: none; font-weight: 600; font-size: 12.5px; padding: 6px 12px; border-radius: 8px; color: #fff; margin-top: 4px; }
+    .about .rate .abbtn { background: #ca8a04; } .about .rate .abbtn:hover { background: #a16207; }
+    .about .kofi .abbtn { background: #dc2626; } .about .kofi .abbtn:hover { background: #b91c1c; }
+    .about .ablinks { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; }
+    .about .ablink { color: #fca5a5; text-decoration: none; } .about .ablink:hover { text-decoration: underline; }
     #tabs.fit1 .tab { padding: 6px 5px !important; font-size: 12px !important; }
     #tabs.fit2 .tab { padding: 6px 3px !important; font-size: 11.5px !important; letter-spacing: -.01em; }
     .tab { background: none !important; border: none !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; padding: 6px 7px !important; font-size: 12.5px !important; color: var(--ck-mut, #bbb) !important; }
@@ -439,9 +476,9 @@
       <span id="viewctl"><span id="sizelbl"></span> <input type="range" id="size" min="100" max="420" step="20"></span>
       <button id="bigbtn"></button>
       <button id="jumpbtn" class="x" style="font-size:15px">⌕</button>
-      <button id="setbtn" class="x" style="font-size:16px">⚙</button>
       <button class="x" id="close">×</button>
     </header>
+    <div id="main"><nav id="rail"></nav><div id="col">
     <div id="upd" style="display:none"></div>
     <div id="bak" style="display:none"></div>
     <div id="rate" style="display:none"></div>
@@ -454,6 +491,7 @@
       <div id="status"></div>
       <div id="msg"></div>
     </footer>
+    </div></div>
   </div>
   <div id="zoom"><img></div>`;
 
@@ -519,21 +557,72 @@
     ...extraTabs.map(x => ({ id: x.id, label: x.label() }))
   ];
 
-  const MORE_TABS = ["notes", "stats"]; // od 1.8: rzadziej używane zakładki w menu „⋯ Więcej”
+  // od 1.10.0: pionowe menu z grupami (zamiast rzędu zakładek + „⋯ Więcej”). Wewnętrzne id zakładek bez zmian.
+  const ICON = {
+    chats: '<path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-4a2 2 0 0 1-2-2v-1"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
+    prompts: '<path d="M13 3 4 14h7l-1 7 9-11h-7l1-7z"/>',
+    files: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
+    profiles: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M18.5 4.5l1 1 2-2"/>',
+    tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.6 17.2a1.6 1.6 0 0 0 2.3 2.3l5.7-5.7a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.6-.6-2.3 2.6-2.6z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+  };
+  const svg = k => { const x = document.createElementNS("http://www.w3.org/2000/svg", "svg"); x.setAttribute("viewBox", "0 0 24 24"); x.setAttribute("fill", "none"); x.setAttribute("stroke", "currentColor");
+    x.setAttribute("stroke-width", "1.8"); x.setAttribute("stroke-linecap", "round"); x.setAttribute("stroke-linejoin", "round"); x.setAttribute("aria-hidden", "true"); x.innerHTML = ICON[k]; return x; };
+  const GROUPS = () => [
+    { id: "chats", label: t("tab.chats"), tabs: ["chats", "archive"] },
+    { id: "calendar", label: t("n110.tab"), tabs: ["calendar"] },
+    { id: "search", label: t("n110.gSearch"), tabs: ["search"] },
+    { id: "prompts", label: t("tab.prompts"), tabs: ["prompts"] },
+    { id: "profiles", label: t("n110.prTab"), tabs: ["profiles"] },
+    { id: "files", label: t("n110.gFiles"), tabs: ["lib"] },
+    { id: "tools", label: t("n110.gTools"), tabs: ["clean", "notes", "stats"] }
+  ];
+  const groupOf = id => GROUPS().find(g => g.tabs.includes(id));
+  const lastIn = (() => { try { return JSON.parse(localStorage.getItem("ckp.lastIn") || "{}"); } catch { return {}; } })();
+  let beforeSettings = "chats";
+  const noEmoji = s => String(s).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, "");
+  function goGroup(g) {
+    if (busy) return;
+    const have = g.tabs.filter(id => allTabs().some(x => x.id === id));
+    const id = have.includes(lastIn[g.id]) ? lastIn[g.id] : have[0];
+    if (id) switchTab(id);
+  }
   function renderTabs() {
+    const ids = new Set(allTabs().map(x => x.id));
+    // menu boczne
+    const rail = $("#rail"); rail.replaceChildren();
+    const g0 = groupOf(current);
+    for (const g of GROUPS()) {
+      if (!g.tabs.some(id => ids.has(id))) continue;
+      const b = button("", () => goGroup(g), { class: "rb" + (g0 && g0.id === g.id ? " active" : ""), title: g.label });
+      b.dataset.g = g.id; b.append(svg(g.id), el("span", {}, g.label)); rail.append(b);
+    }
+    rail.append(el("span", { class: "rsp" }));
+    const sb = button("", () => { if (busy) return; if (current === "settings") switchTab(beforeSettings); else { beforeSettings = current; switchTab("settings"); } },
+      { class: "rb" + (current === "settings" ? " active" : ""), id: "setbtn", title: t("tab.settings") });
+    sb.dataset.g = "settings"; sb.append(svg("settings"), el("span", {}, t("tab.settings"))); rail.append(sb);
+    // podzakładki aktywnej grupy
     const box = $("#tabs"); box.replaceChildren();
-    const tabs = allTabs(), more = tabs.filter(x => MORE_TABS.includes(x.id));
-    for (const x of tabs.filter(x => !MORE_TABS.includes(x.id))) box.append(button(x.label, () => { if (!busy) switchTab(x.id); }, { class: "tab" + (current === x.id ? " active" : ""), title: x.title || "" }));
-    if (more.length) {
-      const cur = more.find(x => x.id === current);
-      const mb = button("⋯ " + (cur ? cur.label : t("n18.more")) + " ▾", e => { e.stopPropagation(); if (!busy) popMenu(mb, more.map(x => ({ label: x.label, on: () => switchTab(x.id) }))); }, { class: "tab" + (cur ? " active" : "") });
-      box.append(mb);
+    if (g0) {
+      lastIn[g0.id] = current; try { localStorage.setItem("ckp.lastIn", JSON.stringify(lastIn)); } catch {}
+      if (g0.id === "prompts" && CK.promptsMode) {
+        for (const m of CK.promptsMode.list()) {
+          const b = button(m.label, () => { if (!busy) { CK.promptsMode.set(m.id); renderTabs(); renderList(); } }, { class: "tab" + (CK.promptsMode.get() === m.id ? " active" : ""), title: m.title || "" });
+          b.dataset.t = "prompts:" + m.id; box.append(b);
+        }
+      } else if (g0.tabs.filter(id => ids.has(id)).length > 1) {
+        for (const x of allTabs().filter(x => g0.tabs.includes(x.id)).sort((a, b) => g0.tabs.indexOf(a.id) - g0.tabs.indexOf(b.id))) {
+          const b = button(x.id === "chats" ? t("n110.subList") : noEmoji(x.label), () => { if (!busy) switchTab(x.id); }, { class: "tab" + (current === x.id ? " active" : ""), title: x.title || "" });
+          b.dataset.t = x.id; box.append(b);
+        }
+      }
     }
     $("#jumpbtn").title = t("pal.title") + " (Alt+Shift+J)";
-    const sb = $("#setbtn"); sb.title = t("tab.settings"); sb.style.color = current === "settings" ? "#f87171" : "";
     fitTabs();
   }
-  // Zakładki w jednym wierszu w każdym języku: gdy się zawijają, lekko zmniejsz odstępy i czcionkę (2 stopnie).
+  // Podzakładki w jednym wierszu w każdym języku: gdy się zawijają, lekko zmniejsz odstępy i czcionkę (2 stopnie).
   addEventListener("resize", () => { clearTimeout(fitTabs._t); fitTabs._t = setTimeout(fitTabs, 200); });
   function fitTabs() {
     const box = $("#tabs"); if (!box || !box.firstElementChild) return;
@@ -843,27 +932,40 @@
     ls.set("expfmt", v);
     return exportFlow(ids, v);
   }
-  // od 1.8: kopia całości — wszystkie czaty (Markdown) + dane wtyczki (JSON) w jednym ZIP-ie
+  // od 1.8: kopia całości — wszystkie czaty (Markdown) + dane wtyczki (JSON) w jednym ZIP-ie.
+  // od 1.10.0: działa też w tle (przerwy odmierza tło wtyczki), Stop zapisuje to, co już pobrane,
+  // opcja „tylko nowe i zmienione od ostatniej kopii”, szacowany czas do końca.
   let bkStop = false;
+  const bkTime = v => { const d = CK.toDate(v); return d ? d.getTime() : 0; };
   async function fullBackupFlow() {
     if (busy) return;
     const n0 = Math.max(sources.chats.items.length, 1);
+    const bkKey = "bkLast:" + (CK.acct || ""); // osobno dla każdego konta ChatGPT
+    const last = Number(ls.get(bkKey, 0)) || 0;
     const withArch = el("input", { type: "checkbox" });
+    const onlyNew = el("input", { type: "checkbox", checked: !!last });
     const ok = await modal("🗄 " + t("n18.bkTitle"), () => el("div", {},
       el("p", {}, t("n18.bkHow", { n: n0, min: Math.max(1, Math.round(n0 * 0.75 / 60)) })),
+      last ? el("label", { class: "chk" }, onlyNew, t("n18.bkSince", { date: CK.fmtDate(new Date(last).toISOString(), true) })) : null,
       el("label", { class: "chk" }, withArch, t("n18.bkArch")),
       el("p", { class: "muted" }, t("n18.bkNote"))),
       [{ label: t("ui.cancel"), result: null }, { label: "⬇ " + t("n18.bkStart"), cls: "primary", result: true }]);
     if (!ok) return;
-    const arch = withArch.checked; bkStop = false;
-    const stopBtn = button("⏹ " + t("n18.bkStop"), () => { bkStop = true; }, { class: "danger" });
+    const arch = withArch.checked, since = last && onlyNew.checked ? last : 0; bkStop = false;
+    const startedAt = Date.now();
+    const stopBtn = button("⏹ " + t("n18.bkStop"), () => { bkStop = true; stopBtn.disabled = true; }, { class: "danger" });
     let res = null;
     await safe(async () => {
       $("#actions").append(stopBtn); stopBtn.disabled = false;
       const lists = [["chats", sources.chats]].concat(arch ? [["archive", sources.archive]] : []);
       for (const [, src] of lists) { if (!src.items.length && !(await src.restore())) await src.loadPage(); await src.loadEverything(n => { $("#status").textContent = t("ui.loadingN", { n }); }); }
-      const jobs = []; for (const [dir, src] of lists) for (const it of src.items) jobs.push({ dir, key: it.key, title: it.title });
+      const jobs = [];
+      for (const [dir, src] of lists) for (const it of src.items) {
+        if (since && Math.max(bkTime(it.date), bkTime(it.created)) <= since) continue; // bez zmian od ostatniej kopii
+        jobs.push({ dir, key: it.key, title: it.title });
+      }
       const files = [], used = new Set(); let fail = 0, done = 0;
+      const t0 = Date.now();
       for (const j of jobs) {
         if (bkStop) break;
         try {
@@ -874,18 +976,25 @@
           let nm = name, k = 2; while (used.has(nm)) nm = name + " (" + k++ + ")"; used.add(nm);
           files.push({ name: nm + ".md", data: CK.chatToMarkdown(c), date: d || undefined });
         } catch (e) { fail++; }
-        progress(++done, jobs.length, t("n18.bkProg"));
-        if (done < jobs.length) await CK.sleep(600);
+        done++;
+        const left = jobs.length - done, per = (Date.now() - t0) / done;
+        progress(done, jobs.length, t("n18.bkProg"));
+        if (left > 0 && done >= 3) $("#status").textContent += " · " + t("n18.bkEta", { min: Math.max(1, Math.round(left * per / 60000)) });
+        if (left > 0 && !bkStop) await CK.sleep(600);
       }
-      if (bkStop) { res = { stopped: true }; return; }
+      const stopped = bkStop && done < jobs.length;
       const date = new Date().toISOString().slice(0, 10);
-      files.push({ name: "chatkit-pro-data.json", data: backupJson() }, { name: "README.txt", data: t("n18.bkReadme", { date }) });
-      CK.download(`chatkit-pro-full-backup-${date}.zip`, CK.zip(files), "application/zip");
-      res = { n: done - fail, fail };
+      const readme = t("n18.bkReadme", { date }) + (stopped ? "\n\n" + t("n18.bkPart", { n: files.length, all: jobs.length }) : "");
+      files.push({ name: "chatkit-pro-data.json", data: backupJson() }, { name: "README.txt", data: readme });
+      const kind = stopped ? "-partial" : since ? "-new" : "";
+      CK.download(`chatkit-pro-full-backup-${date}${kind}.zip`, CK.zip(files), "application/zip");
+      if (!stopped) ls.set(bkKey, startedAt); // następna kopia „tylko nowe” liczy od startu tej
+      res = { stopped, n: files.length - 2, fail, none: !jobs.length };
     });
     stopBtn.remove();
     if (!res) return;
-    setMsg(res.stopped ? t("n18.bkStopped") : t("n18.bkDone", { n: res.n, fail: res.fail ? t("msg.failPart", { n: res.fail }) : "" }));
+    setMsg(res.stopped ? t("n18.bkStopped", { n: res.n }) : res.none ? t("n18.bkNone")
+      : t("n18.bkDone", { n: res.n, fail: res.fail ? t("msg.failPart", { n: res.fail }) : "" }));
     renderFooter();
   }
   function renderFooter() {
@@ -1332,7 +1441,7 @@
       el("span", { class: "ic", title: t("upd.dismiss"), onclick: () => { ls.set("updDismissed", upd.latest); renderUpdate(); } }, "×"));
   }
   // ---------- kopia zapasowa: dane + przypomnienie ----------
-  const backupJson = () => { const d = CK.store.data; return JSON.stringify({ app: "ChatKit Pro", version: CK.VERSION, exported: new Date().toISOString(), folders: d.folders, chatFolder: d.chatFolder, chatTags: d.chatTags, stars: d.stars, prompts: d.prompts, bookmarks: d.bookmarks, notes: d.notes, chatNotes: d.chatNotes, globalNote: d.globalNote, highlights: d.highlights, rules: d.rules, chains: d.chains, history: d.history, settings: d.settings }, null, 2); };
+  const backupJson = () => { const d = CK.store.data; return JSON.stringify({ app: "ChatKit Pro", version: CK.VERSION, exported: new Date().toISOString(), folders: d.folders, chatFolder: d.chatFolder, chatTags: d.chatTags, stars: d.stars, prompts: d.prompts, bookmarks: d.bookmarks, notes: d.notes, chatNotes: d.chatNotes, globalNote: d.globalNote, highlights: d.highlights, rules: d.rules, chains: d.chains, snippets: d.snippets, instrProfiles: d.instrProfiles, history: d.history, settings: d.settings }, null, 2); };
   let bak = { lastBackup: 0, backupSnooze: 0, firstSeen: 0 };
   async function exportBackup() {
     CK.download(`chatkit-pro-backup-${new Date().toISOString().slice(0, 10)}.json`, backupJson(), "application/json");
@@ -1344,7 +1453,7 @@
   // Czy jest co chronić (własne foldery, gwiazdki, notatki, zakładki, reguły, używane prompty)?
   function hasUserData() {
     const d = CK.store.data, n = o => Object.keys(o || {}).length;
-    return d.folders.length + n(d.stars) + n(d.chatFolder) + n(d.chatTags) + n(d.bookmarks) + d.notes.length + n(d.chatNotes) + d.rules.length + (d.chains || []).length + (d.history || []).length + (d.globalNote ? 1 : 0) + (d.highlights || []).length > 0 ||
+    return d.folders.length + n(d.stars) + n(d.chatFolder) + n(d.chatTags) + n(d.bookmarks) + d.notes.length + n(d.chatNotes) + d.rules.length + (d.chains || []).length + (d.snippets || []).length + (d.history || []).length + (d.globalNote ? 1 : 0) + (d.highlights || []).length > 0 ||
       (Array.isArray(d.prompts) && d.prompts.some(x => x.uses > 0));
   }
   CK.backupDue = (now = Date.now()) => {
@@ -1405,6 +1514,29 @@
   });
 
   // ---------- ustawienia ----------
+  // od 1.10.0: „O wtyczce” — ocena w sklepie (Chrome Web Store / Firefox Add-ons) + Ko-fi, wyróżnione
+  function aboutBox() {
+    const ff = !!(CK.REVIEW_URL && CK.REVIEW_URL.includes("mozilla.org"));
+    const store = ff ? "Firefox Add-ons" : "Chrome Web Store";
+    const lnk = (href, text) => el("a", { href, target: "_blank", rel: "noopener", class: "ablink" }, text);
+    return el("div", { class: "about" },
+      el("div", { class: "abtop" }, el("b", {}, "ChatKit Pro"), el("span", { class: "abv" }, "v" + CK.VERSION)),
+      el("div", { class: "abcards" },
+        CK.REVIEW_URL ? el("div", { class: "abcard rate" },
+          el("div", { class: "abh" }, "⭐ " + t("n110.abRateH")),
+          el("p", {}, t("n110.abRateP", { store })),
+          el("a", { class: "abbtn", href: CK.REVIEW_URL, target: "_blank", rel: "noopener" }, t("n110.abRateBtn", { store }))) : null,
+        el("div", { class: "abcard kofi" },
+          el("div", { class: "abh" }, "☕ " + t("n110.abKofiH")),
+          el("p", {}, t("n110.abKofiP")),
+          el("a", { class: "abbtn", href: "https://ko-fi.com/justplguy", target: "_blank", rel: "noopener" }, t("n110.abKofiBtn")))),
+      el("div", { class: "ablinks" },
+        lnk("https://chatkit.justplguy.com/?lang=" + encodeURIComponent(CK.lang || "en") + "&utm_source=extension&utm_medium=settings", "🌐 chatkit.justplguy.com"),
+        lnk("https://github.com/justPLguy/chatkit-pro", "💻 " + t("n110.abGithub")),
+        el("a", { class: "ablink", href: "mailto:contact@justplguy.com?subject=" + encodeURIComponent("ChatKit Pro v" + CK.VERSION + " (" + (ff ? "Firefox" : "Chrome") + ")") }, "🐞 " + t("n110.abBug"))),
+      el("p", { class: "muted", style: "margin-top:8px;font-size:11.5px" }, t("set.aboutText", { v: CK.VERSION })));
+  }
+
   function renderSettings() {
     const d = CK.store.data, S = d.settings;
     const save = async () => { await CK.store.save("settings"); };
@@ -1437,42 +1569,70 @@
         setMsg(t("msg.imported"));
       } catch (err) { setMsg(t("msg.badFile", { e: err.message })); }
     } });
-    return el("div", { class: "pane" },
-      el("h3", {}, t("set.language")),
-      el("div", { class: "rowb" }, select([["auto", t("set.langAuto")], ...CK.LANG_NAMES], S.lang || "auto",
-        async v => { CK.store.data.settings.lang = v; await save(); CK.applyLang(); renderAll(); })),
-      el("h3", {}, t("set.look")),
-      el("div", { class: "rowb", style: "gap:10px;margin:2px 0 6px" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("set.uiTheme")),
-        select(CK.THEMES.map(k => [k, t("th." + k)]), S.uiTheme || "dark", async v => { CK.store.data.settings.uiTheme = v; await save(); })),
-      chk("timestamps", t("set.timestamps"), true),
-      el("div", { class: "rowb" }, button(t("set.tsDiag"), () => copy(JSON.stringify(CK.tsDebug ? CK.tsDebug() : {}, null, 1), t("msg.diagCopied")))),
-      chk("minimap", t("set.minimap"), true),
-      chk("classicDark", t("set.classicDark"), false),
-      chk("sidebarMarks", t("set.sidebarMarks"), true),
-      chk("showFab", t("set.showFab"), true),
-      el("h3", {}, t("set.chatLook")),
-      slider("chatWidth", t("set.chatWidth"), [0, 800, 900, 1000, 1100, 1200, 1400, 1600, 2000], v => v === 0 ? t("set.default") : v >= 2000 ? t("set.fullWidth") : v + " px"),
-      slider("fontSize", t("set.fontSize"), [0, 13, 14, 15, 16, 17, 18, 20, 22], v => v === 0 ? t("set.default") : v + " px"),
-      el("p", { class: "muted", style: "margin:2px 0 6px" }, t("set.lookHint")),
-      chk("codeSave", t("set.codeSave"), true),
-      chk("composerCount", t("set.composerCount"), true),
-      chk("queue", t("set.queue"), true),
-      chk("promptHistory", t("set.promptHistory"), true),
-      chk("highlights", t("set.highlights"), true),
-      chk("follow", t("set.follow"), true),
-      chk("whatsNew", t("set.whatsNew"), true),
-      el("h3", {}, t("n19.setHead")),
-      el("div", { class: "rowb", style: "gap:8px;margin:2px 0 6px;flex-wrap:wrap" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("n19.sound")),
-        select([["off", t("n19.sOff")], ["bg", t("n19.sBg")], ["always", t("n19.sAlways")]], S.doneSound || "off", async v => { CK.store.data.settings.doneSound = v; await save(); }),
-        select([["0.25", t("n19.vLow")], ["0.5", t("n19.vMid")], ["1", t("n19.vHigh")]], String(S.doneVol ?? 0.5), async v => { CK.store.data.settings.doneVol = +v; await save(); }),
-        button("▶ " + t("n19.sTest"), () => { if (CK.sound) CK.sound.test(); })),
-      chk("collapseBtn", t("n19.setCollapse"), true),
-      chk("autoCollapse", t("n19.setAuto"), false),
-      chk("enterNewline", t("n19.setEnter"), false),
-      chk("arrowHistory", t("n19.setArrows"), false),
-      chk("ctxBar", t("n19.setCtx"), true),
-      el("h3", {}, t("set.updates")),
-      ...(upd && upd.store ? [el("p", {}, t("upd.current", { v: CK.VERSION })), el("p", { style: "color:#86efac" }, "✓ " + t("upd.store"))] : [
+    // od 1.10.0: ustawienia w zwijanych sekcjach + wyszukiwarka ustawień
+    const openSec = (() => { try { return JSON.parse(localStorage.getItem("ckp.setOpen") || '["look"]'); } catch { return ["look"]; } })();
+    const sec = (id, title, ...kids) => {
+      const fixed = id === "about"; // od 14.12: „O wtyczce” zawsze rozwinięte
+      const box = el("div", { class: "sec" + (fixed ? " open fixed" : openSec.includes(id) ? " open" : "") });
+      box.dataset.sec = id;
+      const head = el("button", { class: "sech", onclick: () => {
+        if (fixed) return;
+        box.classList.toggle("open");
+        const i = openSec.indexOf(id); if (box.classList.contains("open")) { if (i < 0) openSec.push(id); } else if (i >= 0) openSec.splice(i, 1);
+        try { localStorage.setItem("ckp.setOpen", JSON.stringify(openSec)); } catch {}
+      } }, el("span", { class: "sect" }, title), el("span", { class: "chev" }, "›"));
+      box.append(head, el("div", { class: "secb" }, ...kids.flat().filter(Boolean)));
+      return box;
+    };
+    const secs = [
+      sec("look", t("n110.secLook"),
+        el("div", { class: "rowb", style: "gap:10px;margin:2px 0 6px" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("set.language")),
+          select([["auto", t("set.langAuto")], ...CK.LANG_NAMES], S.lang || "auto", async v => { CK.store.data.settings.lang = v; await save(); CK.applyLang(); renderAll(); })),
+        el("div", { class: "rowb", style: "gap:10px;margin:2px 0 6px" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("set.uiTheme")),
+          select(CK.THEMES.map(k => [k, t("th." + k)]), S.uiTheme || "dark", async v => { CK.store.data.settings.uiTheme = v; await save(); })),
+        chk("classicDark", t("set.classicDark"), false),
+        chk("sidebarMarks", t("set.sidebarMarks"), true),
+        chk("showFab", t("set.showFab"), true)),
+      sec("chat", t("n110.secChat"),
+        slider("chatWidth", t("set.chatWidth"), [0, 800, 900, 1000, 1100, 1200, 1400, 1600, 2000], v => v === 0 ? t("set.default") : v >= 2000 ? t("set.fullWidth") : v + " px"),
+        slider("fontSize", t("set.fontSize"), [0, 13, 14, 15, 16, 17, 18, 20, 22], v => v === 0 ? t("set.default") : v + " px"),
+        el("p", { class: "muted", style: "margin:2px 0 6px" }, t("set.lookHint")),
+        chk("timestamps", t("set.timestamps"), true),
+        el("div", { class: "rowb" }, button(t("set.tsDiag"), () => copy(JSON.stringify(CK.tsDebug ? CK.tsDebug() : {}, null, 1), t("msg.diagCopied")))),
+        chk("minimap", t("set.minimap"), true),
+        chk("codeSave", t("set.codeSave"), true),
+        chk("ctxBar", t("n19.setCtx"), true)),
+      sec("write", t("n110.secWrite"),
+        chk("composerCount", t("set.composerCount"), true),
+        chk("queue", t("set.queue"), true),
+        chk("promptHistory", t("set.promptHistory"), true),
+        chk("enterNewline", t("n19.setEnter"), false),
+        chk("arrowHistory", t("n19.setArrows"), false),
+        chk("snippets", t("n110.snOn"), true)),
+      sec("read", t("n110.secRead"),
+        el("div", { class: "rowb", style: "gap:8px;margin:2px 0 6px;flex-wrap:wrap" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("n19.sound")),
+          select([["off", t("n19.sOff")], ["bg", t("n19.sBg")], ["always", t("n19.sAlways")]], S.doneSound || "off", async v => { CK.store.data.settings.doneSound = v; await save(); }),
+          select([["0.25", t("n19.vLow")], ["0.5", t("n19.vMid")], ["1", t("n19.vHigh")]], String(S.doneVol ?? 0.5), async v => { CK.store.data.settings.doneVol = +v; await save(); }),
+          button("▶ " + t("n19.sTest"), () => { if (CK.sound) CK.sound.test(); })),
+        chk("follow", t("set.follow"), true),
+        chk("collapseBtn", t("n19.setCollapse"), true),
+        chk("autoCollapse", t("n19.setAuto"), false),
+        chk("highlights", t("set.highlights"), true)),
+      sec("data", t("n110.secData"),
+        el("p", {}, t("set.backupInfo")),
+        el("div", { class: "rowb" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("bak.every")),
+          select([["7", t("bak.d7")], ["14", t("bak.d14")], ["30", t("bak.d30")], ["0", t("bak.off")]], String(S.backupEvery ?? 7),
+            async v => { CK.store.data.settings.backupEvery = +v; await save(); renderBackup(); })),
+        el("p", {}, t("bak.last", { d: bak.lastBackup ? CK.fmtDate(bak.lastBackup, true) : t("bak.never") })),
+        el("p", { class: "muted" }, t("n19.acctInfo")),
+        el("div", { class: "rowb" },
+          button("⬇ " + t("set.exportData"), exportBackup),
+          button("🗄 " + t("n18.bkBtn"), () => { switchTab("chats"); fullBackupFlow(); }),
+          button("⬆ " + t("set.importData"), () => fileIn.click()), fileIn),
+        el("div", { class: "rowb", style: "margin-top:10px" }, button(t("set.clearSel"), () => { LIST_TABS.forEach(k => { sel[k].clear(); saveSel(k); }); setMsg(t("msg.cleared")); }))),
+      sec("updates", t("set.updates"),
+        chk("whatsNew", t("set.whatsNew"), true),
+        ...(upd && upd.store ? [el("p", {}, t("upd.current", { v: CK.VERSION })), el("p", { style: "color:#86efac" }, "✓ " + t("upd.store"))] : [
       el("p", {}, t("upd.current", { v: CK.VERSION }) + (upd && upd.latest ? " · " + t("upd.latest", { v: upd.latest }) : "")),
       el("p", {}, t("upd.lastCheck", { d: upd && upd.checkedAt ? CK.fmtDate(upd.checkedAt, true) : t("upd.never") }) + (upd && upd.error ? " · " + t("upd.error", { e: upd.error }) : "")),
       el("p", { style: "color:" + (updAvailable() ? "#86efac" : "#999") }, updAvailable() ? "🎉 " + t("upd.available", { v: upd.latest }) : (upd && upd.latest ? "✓ " + t("upd.upToDate") : "")),
@@ -1487,27 +1647,23 @@
         updAvailable() ? el("a", { href: upd.url, target: "_blank", rel: "noopener", style: "color:#86efac;font-size:12px" }, "⬇ " + t("upd.download") + " v" + upd.latest) : null),
       CK.STORE_URL ? el("p", { style: "margin-top:6px" }, "🛒 " + t("upd.storeTip") + " ", el("a", { href: CK.STORE_URL, target: "_blank", rel: "noopener", style: "color:#fca5a5" }, t("upd.storeLink"))) : null,
       el("p", {}, t("upd.howTo"))]),
-      el("h3", {}, t("set.backup")),
-      el("p", {}, t("set.backupInfo")),
-      el("div", { class: "rowb" }, el("span", { style: "font-size:12px;color:var(--ck-tx2, #ccc)" }, t("bak.every")),
-        select([["7", t("bak.d7")], ["14", t("bak.d14")], ["30", t("bak.d30")], ["0", t("bak.off")]], String(S.backupEvery ?? 7),
-          async v => { CK.store.data.settings.backupEvery = +v; await save(); renderBackup(); })),
-      el("p", {}, t("bak.last", { d: bak.lastBackup ? CK.fmtDate(bak.lastBackup, true) : t("bak.never") })),
-      el("p", { class: "muted" }, t("n19.acctInfo")),
-      el("div", { class: "rowb" },
-        button("⬇ " + t("set.exportData"), exportBackup),
-        button("🗄 " + t("n18.bkBtn"), () => { switchTab("chats"); fullBackupFlow(); }),
-        button("⬆ " + t("set.importData"), () => fileIn.click()), fileIn),
-      el("h3", {}, t("set.selections")),
-      el("div", { class: "rowb" }, button(t("set.clearSel"), () => { LIST_TABS.forEach(k => { sel[k].clear(); saveSel(k); }); setMsg(t("msg.cleared")); })),
-      el("h3", {}, t("set.shortcuts")),
-      el("p", {}, t("set.shortcutsText") + " · " + t("set.shortcuts16")),
-      el("h3", {}, t("set.about")),
-      el("p", {}, t("set.aboutText", { v: CK.VERSION })),
-      el("p", {}, "🌐 " + t("set.website") + ": ", el("a", { href: "https://chatkit.justplguy.com/?lang=" + encodeURIComponent(CK.lang || "en") + "&utm_source=extension&utm_medium=settings", target: "_blank", rel: "noopener", style: "color:#fca5a5" }, "chatkit.justplguy.com")),
-      el("p", {}, "🐞 " + t("set.bug") + " ", el("a", { href: "mailto:contact@justplguy.com?subject=" + encodeURIComponent("ChatKit Pro v" + CK.VERSION + " (" + (CK.IS_FIREFOX || /Firefox\//.test(navigator.userAgent) ? "Firefox" : "Chrome") + ")"), style: "color:#fca5a5" }, "contact@justplguy.com")),
-      el("p", {}, "☕ " + t("set.support") + " ", el("a", { href: "https://ko-fi.com/justplguy", target: "_blank", rel: "noopener", style: "color:#fca5a5" }, "Ko-fi"))
-    );
+      ),
+      sec("keys", t("n110.secKeys"), el("p", {}, t("set.shortcutsText") + " · " + t("set.shortcuts16"))),
+      sec("about", t("set.about"), aboutBox())
+    ];
+    const none = el("div", { class: "empty", style: "display:none;padding:18px" });
+    const filter = q => {
+      q = q.trim().toLowerCase(); let any = false;
+      for (const box of secs) {
+        const body = box.querySelector(".secb"), titleHit = q && box.querySelector(".sect").textContent.toLowerCase().includes(q);
+        let hit = 0;
+        for (const row of body.children) { const ok = !q || titleHit || row.textContent.toLowerCase().includes(q) || row.tagName === "INPUT"; row.style.display = ok ? "" : "none"; if (ok && row.tagName !== "INPUT") hit++; }
+        box.style.display = !q || hit ? "" : "none"; box.classList.toggle("found", !!q && hit > 0); if (hit) any = true;
+      }
+      none.style.display = q && !any ? "" : "none"; none.textContent = t("n110.setNone", { q });
+    };
+    const search = el("input", { type: "search", placeholder: t("n110.setSearch"), class: "setq", oninput: e => filter(e.target.value) });
+    return el("div", { class: "pane" }, el("div", { class: "rowb", style: "margin:0 0 12px" }, search), none, ...secs);
   }
 
   // ---------- przełączanie ----------
@@ -1617,7 +1773,7 @@
   $("#fab").addEventListener("click", () => togglePanel());
   $("#close").addEventListener("click", () => togglePanel(false));
   $("#jumpbtn").addEventListener("click", () => { if (CK.palette) CK.palette.open(); });
-  $("#setbtn").addEventListener("click", () => { if (!busy) switchTab(current === "settings" ? "chats" : "settings"); });
+
   $("#bigbtn").addEventListener("click", () => { view.big = !view.big; renderList(); });
   $("#size").addEventListener("input", e => { view.size = +e.target.value; applyView(); });
   zoom.addEventListener("click", () => { zoom.style.display = "none"; });

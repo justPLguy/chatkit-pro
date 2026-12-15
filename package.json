@@ -1,10 +1,10 @@
 {
   "name": "chatkit-pro",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "private": true,
   "description": "ChatKit Pro by JustPLGuy — Chrome extension for ChatGPT",
   "scripts": {
-    "test": "node tests/i18n-check.js && node tests/update-check.js && node tests/rate-limit.js && node tests/run.js && node tests/list-cache.js && node tests/queue.js && node tests/notes.js && node tests/highlights.js && node tests/auto-folders.js && node tests/accounts.js && node tests/f19.js"
+    "test": "node tests/i18n-check.js && node tests/update-check.js && node tests/rate-limit.js && node tests/run.js && node tests/list-cache.js && node tests/queue.js && node tests/notes.js && node tests/highlights.js && node tests/auto-folders.js && node tests/accounts.js && node tests/f19.js && node tests/f110.js && node tests/snippets.js && node tests/profiles.js && node tests/full-backup.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"

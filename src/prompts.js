@@ -406,16 +406,25 @@
 
   // ---------- zakładka w panelu ----------
   const state = { q: "", cat: "", tag: "", sort: null, mode: null };
+  // od 1.10.0: tryby zakładki Prompty jako podzakładki panelu
+  CK.promptsMode = {
+    get() { if (!state.mode) { try { state.mode = localStorage.getItem("ckp.prmode") || "lib"; } catch { state.mode = "lib"; } } if (state.mode === "prof") state.mode = "lib"; return state.mode; },
+    set(v) { state.mode = v; try { localStorage.setItem("ckp.prmode", v); } catch {} },
+    list() {
+      return [{ id: "lib", label: t("hi.lib") },
+        CK.history ? { id: "hist", label: t("hi.tab", { n: CK.history.list().length }) } : null,
+        CK.snippets ? { id: "snip", label: t("n110.snTab", { n: CK.snippets.list().length }), title: t("n110.snTip") } : null].filter(Boolean); // od 14.12: Profile i Kalendarz mają własne pozycje w menu
+    }
+  };
   function render(box, ui) {
     const { el, button, select } = ui;
     const all = P.list();
     if (!state.sort) { try { state.sort = localStorage.getItem("ckp.prsort") || "manual"; } catch { state.sort = "manual"; } }
     // od 1.6.0: przełącznik Biblioteka | Historia (historia promptów — history.js)
-    if (!state.mode) { try { state.mode = localStorage.getItem("ckp.prmode") || "lib"; } catch { state.mode = "lib"; } }
-    const setMode = v => { state.mode = v; try { localStorage.setItem("ckp.prmode", v); } catch {} ui.rerender(); };
-    const modeBar = CK.history ? el("div", { class: "rowb", style: "margin:0 0 10px;gap:6px" },
-      button("📚 " + t("hi.lib"), () => setMode("lib"), { class: state.mode !== "hist" ? "primary" : "" }),
-      button("🕘 " + t("hi.tab", { n: CK.history.list().length }), () => setMode("hist"), { class: state.mode === "hist" ? "primary" : "" })) : null;
+    CK.promptsMode.get();
+    const modeBar = null; // od 1.10.0: tryby (Biblioteka / Historia / Skróty / Profile) są podzakładkami w panelu
+    if (state.mode === "prof" && CK.instrProfiles) { box.append(el("div", { class: "pane" }, modeBar, CK.instrProfiles.view(ui))); return; } // od 1.10.0
+    if (state.mode === "snip" && CK.snippets) { box.append(el("div", { class: "pane" }, modeBar, CK.snippets.view(ui))); return; } // od 1.10.0
     if (state.mode === "hist" && CK.history) { box.append(el("div", { class: "pane" }, modeBar, CK.history.view(ui))); return; }
     const cats = [...new Set(all.map(p => p.cat).filter(Boolean))].sort();
     const fileIn = el("input", { type: "file", accept: ".json", style: "display:none", onchange: async e => {

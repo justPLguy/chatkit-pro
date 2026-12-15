@@ -35,7 +35,19 @@
   let cache = null;
   async function all() { if (!cache) cache = await getAll(); return cache; }
 
+  // od 1.10.0 (kalendarz): dni, w których PISAŁEŚ w czacie — tylko Twoje wiadomości, {"RRRR-MM-DD": liczba} w czasie lokalnym
+  const pad = n => String(n).padStart(2, "0");
+  const dayKey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  function daysOf(msgs) {
+    const o = {};
+    for (const m of msgs || []) { if (m.role !== "user") continue; const d = CK.toDate(m.time); if (d) { const k = dayKey(d); o[k] = (o[k] || 0) + 1; } }
+    return o;
+  }
+
   CK.search = {
+    daysOf, dayKey,
+    // Map id → {dzień: liczba} dla zaindeksowanych czatów (od 1.10.0; czaty zaindeksowane wcześniej nie mają dni, dopóki nie przejdą indeksowania ponownie)
+    async days() { const m = new Map(); for (const r of await all()) if (r.days) m.set(r.id, r.days); return m; },
     async stats() {
       const a = await all();
       return { count: a.length, chars: a.reduce((s, r) => s + (r.text?.length || 0), 0), last: Math.max(0, ...a.map(r => r.indexedAt || 0)) };
@@ -48,7 +60,7 @@
       for (const id of existing.keys()) if (!live.has(id)) { await del(id); }
       const todo = chats.filter(c => {
         const r = existing.get(c.key);
-        return !r || (CK.toDate(c.date)?.getTime() || 0) > (r.updated || 0);
+        return !r || !r.days || (CK.toDate(c.date)?.getTime() || 0) > (r.updated || 0); // od 1.10.0: rekord bez dni → jednorazowo od nowa (dla kalendarza)
       });
       // Tempo: zwykle 1 czat / 1,5 s. Po pierwszym „za dużo zapytań” od ChatGPT — do końca budowy wolno (1 czat / 6 s),
       // żeby nie zjadać limitu, z którego korzysta też samo ChatGPT (inaczej czaty użytkownika przestają się otwierać).
@@ -64,7 +76,8 @@
             const msgs = CK.linearize(conv);
             await put({
               id: c.key, title: conv.title || c.title, updated: CK.toDate(c.date)?.getTime() || Date.now(), indexedAt: Date.now(),
-              text: msgs.map(m => (m.role === "user" ? "» " : "") + m.text).join("\n\n")
+              text: msgs.map(m => (m.role === "user" ? "» " : "") + m.text).join("\n\n"),
+              days: daysOf(msgs)
             });
           } catch (e) {
             if (e && e.status === 429 && !shouldStop()) { slow = true; await CK.waitLimit(shouldStop); continue; }

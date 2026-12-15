@@ -68,6 +68,14 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
 });
 
+// od 1.10.0: przerwy dla ukrytej karty ChatGPT (tam przeglądarka dławi timery) — tło odpowiada po ms.
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== "ck-sleep") return;
+  if (!sender || sender.id !== chrome.runtime.id) { reply({ ok: false }); return; }
+  setTimeout(() => reply({ ok: true }), Math.max(0, Math.min(Number(msg.ms) || 0, 25000)));
+  return true; // odpowiedź asynchroniczna
+});
+
 // ===================== Aktualizacje =====================
 const REPO = "justPLguy/chatkit-pro";
 const TAG_PREFIX = "chrome-v";          // wydania Chrome; Firefox będzie miał własny prefiks

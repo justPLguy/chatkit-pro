@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "short_name": "__MSG_appShortName__",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "__MSG_appDesc__",
   "default_locale": "en",
   "minimum_chrome_version": "111",
@@ -46,6 +46,7 @@
         "src/i18n-17f.js",
         "src/i18n-18.js",
         "src/i18n-19.js",
+        "src/i18n-110.js",
         "src/dom.js",
         "src/export.js",
         "src/timestamps.js",
@@ -65,7 +66,10 @@
         "src/highlights.js",
         "src/palette.js",
         "src/f17.js",
-        "src/f19.js"
+        "src/f19.js",
+        "src/f110.js",
+        "src/snippets.js",
+        "src/profiles.js"
       ],
       "run_at": "document_idle"
     }

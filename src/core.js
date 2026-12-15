@@ -5,7 +5,16 @@
   const CK = (window.CK = {});
 
   CK.VERSION = chrome.runtime.getManifest().version;
-  CK.sleep = ms => new Promise(r => setTimeout(r, ms));
+  // od 1.10.0: gdy karta jest ukryta, przeglądarka dławi jej timery (Chrome po ~5 min nawet do 1 na minutę),
+  // więc dłuższe przerwy w długich operacjach (kopia całości, eksport, usuwanie) odmierza tło wtyczki.
+  const tSleep = ms => new Promise(r => setTimeout(r, ms));
+  CK.sleep = ms => {
+    let rt = null; try { rt = chrome.runtime; } catch {}
+    if (!(ms >= 100) || typeof document === "undefined" || !document.hidden || !rt || !rt.sendMessage) return tSleep(ms);
+    const part = Math.min(ms, 25000);
+    let p; try { p = rt.sendMessage({ type: "ck-sleep", ms: part }); } catch { return tSleep(ms); }
+    return Promise.resolve(p).then(() => {}, () => tSleep(part)).then(() => (ms > part ? CK.sleep(ms - part) : undefined));
+  };
 
   CK.cookie = name => {
     const m = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
@@ -463,9 +472,12 @@
     rules: [],              // [{id, name, target, olderDays, keepStarred, keepFoldered, onlyAI, action}]
     chains: [],             // [{id, name, steps: ["…"], uses, added}] — łańcuchy promptów (od 1.6.0)
     autoOff: {},            // chatId -> 1: czat wyjęty ręcznie z folderu — auto-foldery go nie ruszają (od 1.7.0)
+    instrProfiles: [],      // [{id, name, data, at}] — profile instrukcji niestandardowych (od 1.10.0, profiles.js), wspólne dla kont
+    instrPrev: null,        // {data, at} — ustawienia sprzed ostatniej podmiany profilu (cofnięcie)
+    snippets: [],           // [{id, key, text, uses}] — skróty tekstowe (od 1.10.0, snippets.js), wspólne dla kont
     history: [],            // [{id, text, conv, at, n}] — historia wysłanych promptów, najnowsze pierwsze, maks. 500 (od 1.6.0)
     enabled: true,          // włącznik całej wtyczki (ikona na pasku przeglądarki)
-    settings: { timestamps: true, showFab: true, lang: "auto", classicDark: false, minimap: true, sidebarMarks: true, chatWidth: 0, fontSize: 0, codeSave: true, backupEvery: 7, composerCount: true, uiTheme: "dark", whatsNew: true, follow: true, queue: true, promptHistory: true, highlights: true, doneSound: "off", doneVol: 0.5, collapseBtn: true, autoCollapse: false, enterNewline: false, arrowHistory: false, ctxBar: true }
+    settings: { timestamps: true, showFab: true, lang: "auto", classicDark: false, minimap: true, sidebarMarks: true, chatWidth: 0, fontSize: 0, codeSave: true, backupEvery: 7, composerCount: true, uiTheme: "dark", whatsNew: true, follow: true, queue: true, promptHistory: true, highlights: true, doneSound: "off", doneVol: 0.5, collapseBtn: true, autoCollapse: false, enterNewline: false, arrowHistory: false, ctxBar: true, snippets: true }
   });
 
   // ---------- dane osobno dla każdego konta ChatGPT (od 1.9.0) ----------
@@ -671,11 +683,11 @@
   // merge = dołącz: dopisuje brakujące foldery/notatki/prompty…, nie nadpisuje istniejących przypisań ani ustawień.
   CK.importData = (j, merge) => {
     const d = CK.store.data;
-    const KEYS = ["folders", "chatFolder", "chatTags", "stars", "prompts", "bookmarks", "notes", "chatNotes", "globalNote", "highlights", "rules", "chains", "history", "settings", "autoOff"];
+    const KEYS = ["folders", "chatFolder", "chatTags", "stars", "prompts", "bookmarks", "notes", "chatNotes", "globalNote", "highlights", "rules", "chains", "history", "settings", "autoOff", "snippets", "instrProfiles"];
     if (!merge) { for (const k of KEYS) if (j[k] !== undefined) d[k] = j[k]; return; }
     const isObj = o => o && typeof o === "object" && !Array.isArray(o);
     const byId = (cur, add) => { const have = new Set((cur || []).map(x => x && x.id)); return [...(cur || []), ...(Array.isArray(add) ? add : []).filter(x => x && x.id && !have.has(x.id))]; };
-    for (const k of ["folders", "notes", "highlights", "rules", "chains"]) if (Array.isArray(j[k])) d[k] = byId(d[k], j[k]);
+    for (const k of ["folders", "notes", "highlights", "rules", "chains", "snippets", "instrProfiles"]) if (Array.isArray(j[k])) d[k] = byId(d[k], j[k]);
     if (Array.isArray(j.prompts)) d.prompts = byId(d.prompts || [], j.prompts);
     if (Array.isArray(j.history)) { const have = new Set((d.history || []).map(x => x.text)); d.history = [...(d.history || []), ...j.history.filter(x => x && x.text && !have.has(x.text))].slice(0, 500); }
     for (const k of ["chatFolder", "stars", "bookmarks", "chatNotes", "autoOff"]) if (isObj(j[k])) d[k] = { ...j[k], ...(d[k] || {}) };

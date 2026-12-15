@@ -206,6 +206,7 @@
       c.dispatchEvent(new Event("input", { bubbles: true }));
     } else if (!document.execCommand("insertLineBreak", false)) document.execCommand("insertText", false, "\n");
   }
+  CK.composerNewline = newline; // od 1.10.0: skróty tekstowe wieloliniowe (snippets.js)
   function send() {
     const text = CK.dom.composerText().trim(); if (!text) return;
     if (CK.dom.generating() && CK.queue && CK.store.data.settings.queue !== false) { if (CK.queue.add(text)) CK.dom.insertIntoComposer("", true); return; }
