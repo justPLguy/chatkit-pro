@@ -93,7 +93,8 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   const $ = s => root.querySelector(s);
   const $$ = s => [...root.querySelectorAll(s)];
   const btn = t => $$("button").find(b => b.textContent.trim().startsWith(t));
-  const moreTab = async n => { $$("#tabs button").find(b => b.textContent.startsWith("⋯")).click(); await sleep(30); $$(".popmenu .pmi").find(b => b.textContent.includes(n)).click(); };
+  // od 1.10.0: pionowe menu (grupy) + podzakładki
+  const nav = async (g, sub) => { $(`#rail [data-g="${g}"]`).click(); await sleep(30); if (sub) { const b = $(`#tabs [data-t="${sub}"]`); if (b && !b.classList.contains("active")) b.click(); await sleep(30); } };
 
   // timestamps — także gdy ChatGPT nadpisze klasy <html> i usunie styl z <head>
   w.document.documentElement.className = "dark";
@@ -174,7 +175,7 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   assert($$("#list .item").length === 3, "lista po usunięciu: 3");
 
   // archiwum
-  $$("#tabs button")[1].click(); await sleep(400);
+  await nav("chats", "archive"); await sleep(400);
   assert($$("#list .item").length === 1, "archiwum wczytane");
   $$("#list .item")[0].dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
   btn("↩ Przywróć").click(); await sleep(600);
@@ -190,7 +191,7 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
     src.items = src.items.filter(i => i.key !== "pp1"); src.offset--; src.persist(); }
   w.__projChat = false;
   // biblioteka
-  $$("#tabs button")[2].click(); await sleep(400);
+  await nav("files"); await sleep(400);
   assert($$("#list .item").length === 2, "biblioteka strona 1");
   btn("Wczytaj wszystkie").click(); await sleep(800);
   assert($$("#list .item").length === 3, "biblioteka wszystkie strony");
@@ -241,7 +242,11 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   // ===== ETAP 2 =====
   // prompty: pakiet startowy + wstawienie ze zmiennymi
   assert(w.CK.store.data.prompts.length === 10 && w.CK.store.data.prompts[0].title === "Streść tekst", "pakiet startowy PL (10 promptów)");
-  tab("Prompty").click(); await sleep(100);
+  await nav("prompts"); await sleep(100);
+  assert($$("#tabs [data-t^='prompts:']").length === 3, "1.10: podzakładki Promptów: Biblioteka, Historia, Skróty");
+  assert($('#rail [data-g="calendar"]') && $('#rail [data-g="profiles"]'), "1.10: Kalendarz i Profile mają własne pozycje w menu");
+  await nav("calendar"); assert($('#rail .rb.active')?.dataset.g === "calendar", "1.10: aktywna pozycja menu jest podświetlona");
+  await nav("prompts"); await sleep(100); assert($("#rail .rb.active")?.dataset.g === "prompts", "1.10: podświetlenie przechodzi na Prompty");
   assert($$(".card").length === 10, "zakładka Prompty pokazuje karty");
   const p0 = w.CK.store.data.prompts[0];
   const usePromise = w.CK.prompts.use(p0); await sleep(100);
@@ -265,11 +270,11 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   assert(mm.querySelectorAll(".e").length === 1, "minimapa: 1 pytanie w spisie");
   mm.querySelector(".e .act span").click(); await sleep(100);
   assert(Object.keys(w.CK.store.data.bookmarks).length === 1, "zakładka zapisana z minimapy");
-  await moreTab("Zakładki i notatki"); await sleep(100);
+  await nav("tools", "notes"); await sleep(100);
   assert($$(".card").length === 1, "zakładka widoczna w panelu");
 
   // reguły sprzątania
-  tab("Sprzątanie").click(); await sleep(100);
+  await nav("tools", "clean"); await sleep(100);
   btn("📋 Szablony reguł").click(); await sleep(50);
   assert($$(".modal input[type=checkbox]").length === 6, "6 szablonów reguł");
   $$(".modal input[type=checkbox]").slice(4).forEach(c => { c.checked = true; });
@@ -277,7 +282,9 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   assert(w.CK.store.data.rules.length === 2 && $$(".card").length === 3 && $$(".card")[2].textContent.includes("Udostępnione linki"), "przykładowe reguły dodane");
 
   // statystyki
-  await moreTab("Statystyki"); await sleep(100);
+  await nav("tools", "stats"); await sleep(100);
+  await nav("chats"); await sleep(50); await nav("tools"); await sleep(50);
+  assert($("#tabs .tab.active") && $("#tabs .tab.active").dataset.t === "stats", "1.10: grupa pamięta ostatnią podzakładkę");
   assert($$(".kpi").length >= 8 && $$(".barrow").length >= 12, "statystyki: kafelki + 12 miesięcy");
 
   // pasek boczny ChatGPT: gwiazdka i folder
@@ -292,9 +299,18 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   $("#setbtn").click(); await sleep(100);
   assert($(".pane select"), "ustawienia renderują się");
   const langSel = $(".pane select"); langSel.value = "de"; langSel.dispatchEvent(new w.Event("change")); await sleep(200);
-  assert(tab("Archiv") && tab("Bibliothek"), "przełączenie języka na niemiecki");
+  assert($$("#rail .rb").some(b => b.textContent === "Werkzeuge") && $$("#rail .rb").some(b => b.textContent === "Dateien"), "przełączenie języka na niemiecki");
   langSel.value = "fr"; langSel.dispatchEvent(new w.Event("change")); await sleep(200);
-  assert($$("#tabs button").some(b => b.textContent === "Discussions"), "przełączenie języka na francuski");
+  assert($$("#rail .rb").some(b => b.textContent === "Discussions") && $$("#rail .rb").some(b => b.textContent === "Outils"), "przełączenie języka na francuski");
+  // 1.10: sekcje ustawień i wyszukiwarka
+  assert($$(".sec").length === 8, "1.10: ustawienia w 8 sekcjach");
+  assert($(".sec.fixed.open .about") && $(".about .rate .abbtn").href.includes("/reviews") && $(".about .kofi .abbtn").href.includes("ko-fi.com"), "1.10: „O wtyczce” zawsze rozwinięte, z oceną w sklepie i Ko-fi");
+  const sq = $(".setq"); sq.value = "Outils de"; sq.dispatchEvent(new w.Event("input"));
+  const want = $(".sec[data-sec='chat'] label.chk").textContent.trim();
+  sq.value = want; sq.dispatchEvent(new w.Event("input"));
+  assert($$(".sec").filter(x => x.style.display !== "none").length === 1 && $$(".sec.found label.chk").filter(x => x.style.display !== "none").length === 1, "1.10: szukanie w ustawieniach zostawia pasującą pozycję");
+  sq.value = "qqqzzz"; sq.dispatchEvent(new w.Event("input"));
+  assert($$(".pane .empty").some(x => x.style.display !== "none"), "1.10: komunikat, gdy nic nie pasuje");
 
   // ===== v1.2.0 =====
   // ZIP: poprawna struktura (sygnatury, liczba plików)
@@ -593,7 +609,7 @@ const assert = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode
   w.fetch = (url, o) => String(url).includes("/api/auth/session") ? Promise.resolve({ ok: true, status: 200, json: async () => ({}) }) : realFetch(url, o);
   w.CK.getToken = (orig => async () => { const r = await w.fetch("/api/auth/session"); const j = await r.json(); if (!j.accessToken) throw Object.assign(new Error("x"), { code: "NOAUTH" }); return j.accessToken; })(w.CK.getToken);
   w.CK.sources.archive.reset();
-  tab("Archives").click(); await sleep(400);
+  w.CK.ui.switchTab("archive"); await sleep(400);
   assert($("#list .empty") && $("#list .empty a") && $("#list .empty a").href.includes("/auth/login"), "niezalogowany: komunikat z linkiem do logowania");
   console.log("\nheaders sample:", JSON.stringify(calls.find(c => c.url.includes("delete-batch")).headers));
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => setTimeout(() => process.exit(), 50));
